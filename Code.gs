@@ -7,7 +7,7 @@
 const ADMIN_PASSWORD = 'שנו-אותי-1234';
 
 const SHEET_NAME = 'מוצרים';
-const HEADERS = ['id', 'name', 'price', 'category', 'desc', 'imageId', 'soldOut', 'order', 'created'];
+const HEADERS = ['id', 'name', 'price', 'category', 'desc', 'imageId', 'soldOut', 'order', 'created', 'alt'];
 
 // ---------- קריאה (כל הגולשים) ----------
 function doGet(e) {
@@ -55,6 +55,8 @@ function sheet() {
     sh.setFrozenRows(1);
     sh.setRightToLeft(true);
   }
+  // גיליון ישן בלי כל העמודות – משלים כותרות
+  if (sh.getLastColumn() < HEADERS.length) sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
   return sh;
 }
 
@@ -69,7 +71,7 @@ function folder() {
 
 function readProducts() {
   const sh = sheet();
-  const values = sh.getDataRange().getValues();
+  const values = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), HEADERS.length).getValues();
   values.shift();
   return values
     .filter(r => r[0])
@@ -123,7 +125,8 @@ function saveProduct(p, image) {
     imageId,
     !!p.soldOut,
     old ? old[7] : 0,
-    old ? old[8] : new Date()
+    old ? old[8] : new Date(),
+    String(p.alt || '').trim()
   ];
 
   if (row > 0) sh.getRange(row, 1, 1, HEADERS.length).setValues([rec]);

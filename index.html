@@ -3,22 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>היצירות של אמא</title>
+<title>היצירות של אורה</title>
 <meta name="description" content="שרשראות, צמידים ועגילים בעבודת יד. הזמנה בוואטסאפ.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
-<script>
-/* ======== הגדרות – לשנות כאן ======== */
-const CONFIG = {
-  shopName: "היצירות של אמא",
-  phone: "972505555555",          // מספר הוואטסאפ, 972 ואז בלי ה-0 בהתחלה
-  phoneShown: "050-555-5555",
-  apiUrl: ""                      // הכתובת של ה-Web App מ-Apps Script (מסתיימת ב-/exec)
-};
-</script>
+<script src="config.js"></script>
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#12302e;--deep:#0f4c4a;--gold:#d9a441;--coral:#ff6f59;--soft:#eef6f4;--line:#d5e6e2;--paper:#f7efe0}
+:root{color-scheme:light;--bg:#fff;--ink:#12302e;--deep:#0f4c4a;--gold:#d9a441;--coral:#c8402a;--soft:#eef6f4;--line:#d5e6e2;--paper:#f7efe0}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip}
@@ -63,7 +55,7 @@ section h2{font-size:clamp(40px,5vw,56px);color:var(--deep)}
 .price{font-weight:700;font-size:20px}
 .add{background:var(--coral);color:#fff;border:0;border-radius:999px;padding:9px 16px;min-height:44px;font-weight:700}
 .add.done{background:var(--deep)}
-.add:disabled{background:#9bb;cursor:default}
+.add:disabled{background:#6b8582;cursor:default}
 .msg{padding:24px;background:var(--soft);border-radius:18px;text-align:center}
 
 #about{background:var(--soft)}
@@ -79,7 +71,7 @@ section h2{font-size:clamp(40px,5vw,56px);color:var(--deep)}
 footer{background:var(--deep);color:#cfe7e3}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center}
 footer a{color:#fff}
-#adminLink{color:#8fb9b4;font-size:14px;background:none;border:0;text-decoration:underline;min-height:44px}
+#adminLink{color:#cfe7e3;font-size:14px;background:none;border:0;text-decoration:underline;min-height:44px}
 
 .drawer{position:fixed;inset:0;z-index:10;display:none}
 .drawer.open{display:block}
@@ -115,14 +107,22 @@ textarea{min-height:70px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chk{display:flex;align-items:center;gap:8px;font-size:16px}
 .chk input{width:22px;height:22px}
+.skip{position:absolute;right:-9999px;top:8px;background:#ffbf00;color:#000;padding:10px 16px;z-index:99;font-weight:700}
+.skip:focus{right:8px}
+.legal{display:flex;flex-wrap:wrap;gap:6px 18px;width:100%;font-size:15px}
+.biz{width:100%;font-size:14px;opacity:.9}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:400}
+.agree input{width:22px;height:22px;flex:none;margin-top:2px}
+.small{font-size:14px;margin:0}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#12302e;color:#fff;padding:10px 20px;border-radius:999px;z-index:20;font-weight:600}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">דילוג לתוכן</a>
 
-<nav>
+<nav aria-label="ניווט ראשי">
   <div class="wrap">
-    <a class="logo" href="#top" data-shop-name>היצירות של אמא</a>
+    <a class="logo" href="#top" data-shop-name>היצירות של אורה</a>
     <a class="l" href="#shop">הקולקציה</a>
     <a class="l" href="#about">עליי</a>
     <a class="l" href="#how">איך מזמינים</a>
@@ -130,6 +130,7 @@ textarea{min-height:70px}
   </div>
 </nav>
 
+<main id="main">
 <header id="top" class="band">
   <div class="wrap hero">
     <div>
@@ -190,19 +191,27 @@ textarea{min-height:70px}
     </div>
   </div>
 </section>
+</main>
 
 <footer class="band">
   <div class="wrap">
-    <div><b style="color:#fff" data-shop-name>היצירות של אמא</b><br>תכשיטים בעבודת יד</div>
+    <div><b style="color:#fff" data-shop-name>היצירות של אורה</b><br>תכשיטים בעבודת יד</div>
     <div>וואטסאפ: <a id="waFoot" href="#">050-555-5555</a></div>
     <button id="adminLink" type="button">כניסת ניהול</button>
+    <nav class="legal" aria-label="מידע משפטי">
+      <a href="terms.html">תקנון</a>
+      <a href="terms.html#cancel">ביטול עסקה</a>
+      <a href="privacy.html">מדיניות פרטיות</a>
+      <a href="accessibility.html">הצהרת נגישות</a>
+    </nav>
+    <div class="biz" id="biz"></div>
   </div>
 </footer>
 
 <!-- סל קניות -->
 <div id="cart" class="drawer" aria-hidden="true">
   <div class="shade" data-close></div>
-  <aside class="panel" role="dialog" aria-label="סל הקניות">
+  <aside class="panel" role="dialog" aria-modal="true" aria-label="סל הקניות">
     <header><h2>הסל שלי</h2><button class="x" type="button" data-close aria-label="סגירה">×</button></header>
     <div id="items"></div>
     <div id="total"></div>
@@ -210,6 +219,8 @@ textarea{min-height:70px}
     <input id="cName" autocomplete="name" placeholder="איך קוראים לך?">
     <label for="cNote">הערה (אורך, צבע, חריטה…)</label>
     <input id="cNote" placeholder="לא חובה">
+    <p class="small" id="shipNote"></p>
+    <label class="agree" for="cAgree"><input type="checkbox" id="cAgree"> <span>קראתי ואני מסכים/ה <a href="terms.html" target="_blank">לתקנון ולמדיניות הביטולים</a> ול<a href="privacy.html" target="_blank">מדיניות הפרטיות</a></span></label>
     <a id="send" class="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">שליחת הזמנה בוואטסאפ</a>
   </aside>
 </div>
@@ -217,7 +228,7 @@ textarea{min-height:70px}
 <!-- ניהול -->
 <div id="admin" class="drawer" aria-hidden="true">
   <div class="shade" data-close></div>
-  <aside class="panel" role="dialog" aria-label="ניהול החנות">
+  <aside class="panel" role="dialog" aria-modal="true" aria-label="ניהול החנות">
     <header><h2>ניהול החנות</h2><button class="x" type="button" data-close aria-label="סגירה">×</button></header>
 
     <form id="loginForm">
@@ -241,6 +252,8 @@ textarea{min-height:70px}
         <datalist id="catList"></datalist>
         <label for="fDesc">תיאור קצר</label>
         <textarea id="fDesc"></textarea>
+        <label for="fAlt">מה רואים בתמונה? (לאנשים עיוורים, לא חובה)</label>
+        <input id="fAlt" placeholder="למשל: שרשרת חרוזי טורקיז עם תליון טיפה">
         <label class="chk"><input type="checkbox" id="fSold"> אזל מהמלאי</label>
         <p style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn" type="submit" id="saveBtn">שמירה</button>
@@ -284,6 +297,8 @@ document.querySelectorAll("[data-shop-name]").forEach(e => e.textContent = CONFI
 document.title = CONFIG.shopName;
 $("waFoot").textContent = CONFIG.phoneShown;
 $("waFoot").href = `https://wa.me/${CONFIG.phone}`;
+$("biz").textContent = [CONFIG.ownerName, CONFIG.businessId && `${CONFIG.businessType} ${CONFIG.businessId}`, CONFIG.address, CONFIG.email].filter(Boolean).join(" · ");
+$("shipNote").textContent = `המחירים סופיים. ${CONFIG.shipping}`;
 
 /* ---------- שרשרת בכותרת ---------- */
 {
@@ -325,13 +340,13 @@ function renderGrid(){
   if(!list.length){ $("grid").innerHTML = `<div class="msg">עוד אין כאן תכשיטים. בקרוב!</div>`; return; }
   $("grid").innerHTML = list.map(p => `
     <article class="card">
-      <div class="pic">${p.imageId ? `<img src="${imgUrl(p.imageId)}" alt="${esc(p.name)}" loading="lazy">` : PLACEHOLDER}${p.soldOut?`<span class="sold">אזל</span>`:""}</div>
+      <div class="pic">${p.imageId ? `<img src="${imgUrl(p.imageId)}" alt="${esc(p.alt || (p.name + (p.desc ? ", " + p.desc : "")))}" loading="lazy">` : PLACEHOLDER}${p.soldOut?`<span class="sold">אזל</span>`:""}</div>
       <div class="body">
         <h3>${esc(p.name)}</h3>
         <p>${esc(p.desc)}</p>
         <div class="row"><span class="price">${fmt(p.price)}</span>
           ${p.soldOut ? `<button type="button" class="add" disabled>אזל</button>` :
-          `<button type="button" class="add${cart[p.id]?" done":""}" data-id="${esc(p.id)}">${cart[p.id]?"בסל ✓":"הוספה לסל"}</button>`}
+          `<button type="button" class="add${cart[p.id]?" done":""}" data-id="${esc(p.id)}" aria-label="${cart[p.id]?"נמצא בסל, להוסיף עוד":"הוספה לסל"}: ${esc(p.name)}">${cart[p.id]?"בסל ✓":"הוספה לסל"}</button>`}
         </div>
       </div>
     </article>`).join("");
@@ -342,13 +357,15 @@ function renderCart(){
   const count = ids.reduce((a,id) => a + cart[id], 0);
   const total = ids.reduce((a,id) => a + cart[id] * get(id).price, 0);
   $("cartCount").textContent = count;
-  $("items").innerHTML = ids.length ? ids.map(id => { const p = get(id); return `<div class="it"><b>${esc(p.name)}</b><span>${fmt(p.price*cart[id])}</span><div class="qty"><button type="button" data-q="-1" data-id="${esc(id)}" aria-label="הפחתה">−</button><span>${cart[id]}</span><button type="button" data-q="1" data-id="${esc(id)}" aria-label="הוספה">+</button></div></div>`; }).join("") : `<p>הסל ריק עדיין.</p>`;
+  $("items").innerHTML = ids.length ? ids.map(id => { const p = get(id); return `<div class="it"><b>${esc(p.name)}</b><span>${fmt(p.price*cart[id])}</span><div class="qty"><button type="button" data-q="-1" data-id="${esc(id)}" aria-label="הפחתת כמות ${esc(p.name)}">−</button><span aria-label="כמות">${cart[id]}</span><button type="button" data-q="1" data-id="${esc(id)}" aria-label="הוספת כמות ${esc(p.name)}">+</button></div></div>`; }).join("") : `<p>הסל ריק עדיין.</p>`;
   $("total").textContent = ids.length ? `סה״כ: ${fmt(total)}` : "";
   const name = $("cName").value.trim(), note = $("cNote").value.trim();
   const lines = ids.map(id => { const p = get(id); return `• ${p.name} × ${cart[id]} – ${fmt(p.price*cart[id])}`; });
   const msg = `שלום! אשמח להזמין:\n${lines.join("\n")}\nסה״כ: ${fmt(total)}` + (name?`\nשם: ${name}`:"") + (note?`\nהערה: ${note}`:"");
   $("send").href = `https://wa.me/${CONFIG.phone}?text=${encodeURIComponent(msg)}`;
-  $("send").setAttribute("aria-disabled", ids.length ? "false" : "true");
+  const ok = ids.length && $("cAgree").checked;
+  $("send").setAttribute("aria-disabled", ok ? "false" : "true");
+  if(ok) $("send").removeAttribute("tabindex"); else $("send").setAttribute("tabindex","-1");
 }
 function renderAll(){ renderFilters(); renderGrid(); renderCart(); if(password) renderAdmin(); }
 
@@ -356,11 +373,20 @@ $("filters").addEventListener("click", e => { const b = e.target.closest("button
 $("grid").addEventListener("click", e => { const b = e.target.closest(".add[data-id]"); if(!b) return; cart[b.dataset.id] = (cart[b.dataset.id]||0) + 1; store.set("cart", cart); renderGrid(); renderCart(); toast("נוסף לסל"); });
 $("items").addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if(!b) return; const id = b.dataset.id; cart[id] = Math.max(0, (cart[id]||0) + Number(b.dataset.q)); if(!cart[id]) delete cart[id]; store.set("cart", cart); renderCart(); renderGrid(); });
 ["cName","cNote"].forEach(i => $(i).addEventListener("input", renderCart));
+$("cAgree").addEventListener("change", renderCart);
 
 /* ---------- מגירות ---------- */
-function openD(id){ $(id).classList.add("open"); $(id).setAttribute("aria-hidden","false"); }
-function closeD(id){ $(id).classList.remove("open"); $(id).setAttribute("aria-hidden","true"); if(id==="admin" && location.hash==="#admin") history.replaceState(null,"",location.pathname); }
+let lastFocus = null;
+const focusables = el => [...el.querySelectorAll('a[href],button:not([disabled]),input:not(.hide),select,textarea,[tabindex="0"]')].filter(x => x.offsetParent !== null && x.getAttribute("tabindex") !== "-1");
+function openD(id){ lastFocus = document.activeElement; $(id).classList.add("open"); $(id).setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; setTimeout(() => (focusables($(id))[0])?.focus(), 30); }
+function closeD(id){ $(id).classList.remove("open"); $(id).setAttribute("aria-hidden","true"); document.body.style.overflow=""; lastFocus?.focus?.(); if(id==="admin" && location.hash==="#admin") history.replaceState(null,"",location.pathname); }
 document.querySelectorAll(".drawer").forEach(d => d.addEventListener("click", e => { if(e.target.closest("[data-close]")) closeD(d.id); }));
+addEventListener("keydown", e => {
+  const d = document.querySelector(".drawer.open");
+  if(d && e.key === "Tab"){ const f = focusables(d); if(!f.length) return; const first = f[0], last = f[f.length-1];
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); } }
+});
 addEventListener("keydown", e => { if(e.key==="Escape") document.querySelectorAll(".drawer.open").forEach(d => closeD(d.id)); });
 $("cartBtn").addEventListener("click", () => openD("cart"));
 $("adminLink").addEventListener("click", openAdmin);
@@ -398,7 +424,7 @@ function renderAdmin(){
 function openEditor(p){
   editing = p || null; newImage = null;
   $("fName").value = p?.name || ""; $("fPrice").value = p?.price ?? ""; $("fCat").value = p?.category || "";
-  $("fDesc").value = p?.desc || ""; $("fSold").checked = !!p?.soldOut;
+  $("fDesc").value = p?.desc || ""; $("fAlt").value = p?.alt || ""; $("fSold").checked = !!p?.soldOut;
   $("photoBox").innerHTML = p?.imageId ? `<img src="${imgUrl(p.imageId)}" alt="">` : "לחצי כאן לצילום או לבחירת תמונה";
   $("editForm").classList.remove("hide"); $("newBtn").classList.add("hide"); $("adminList").classList.add("hide");
   $("fName").focus();
@@ -436,7 +462,7 @@ $("editForm").addEventListener("submit", async e => {
   e.preventDefault();
   const btn = $("saveBtn"); btn.disabled = true; btn.textContent = "שומר…";
   try{
-    const product = { id: editing?.id, name: $("fName").value, price: $("fPrice").value, category: $("fCat").value || "אחר", desc: $("fDesc").value, soldOut: $("fSold").checked };
+    const product = { id: editing?.id, name: $("fName").value, price: $("fPrice").value, category: $("fCat").value || "אחר", desc: $("fDesc").value, alt: $("fAlt").value, soldOut: $("fSold").checked };
     const { product: saved } = await api({ action:"save", product, image: newImage });
     const i = products.findIndex(p => p.id === saved.id);
     if(i >= 0) products[i] = saved; else products.unshift(saved);
@@ -464,5 +490,6 @@ $("adminList").addEventListener("click", async e => {
 load();
 }
 </script>
+<script src="a11y.js"></script>
 </body>
 </html>
