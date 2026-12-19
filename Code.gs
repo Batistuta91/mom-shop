@@ -1,0 +1,160 @@
+/**
+ * שרת החנות – Google Apps Script
+ * שומר את התכשיטים בגיליון ואת התמונות בתיקייה בגוגל דרייב.
+ *
+ * לפני הפריסה: שנו את הסיסמה למטה לסיסמה של אמא.
+ */
+const ADMIN_PASSWORD = 'שנו-אותי-1234';
+
+const SHEET_NAME = 'מוצרים';
+const HEADERS = ['id', 'name', 'price', 'category', 'desc', 'imageId', 'soldOut', 'order', 'created'];
+
+// ---------- קריאה (כל הגולשים) ----------
+function doGet(e) {
+  return json({ ok: true, products: readProducts() });
+}
+
+// ---------- כתיבה (רק עם סיסמה) ----------
+function doPost(e) {
+  let req;
+  try { req = JSON.parse(e.postData.contents); } catch (err) { return json({ ok: false, error: 'בקשה לא תקינה' }); }
+
+  if (req.password !== ADMIN_PASSWORD) {
+    Utilities.sleep(1000);
+    return json({ ok: false, error: 'סיסמה שגויה' });
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    switch (req.action) {
+      case 'login':  return json({ ok: true });
+      case 'save':   return json({ ok: true, product: saveProduct(req.product || {}, req.image) });
+      case 'delete': deleteProduct(req.id); return json({ ok: true });
+      case 'reorder': reorder(req.ids || []); return json({ ok: true });
+      default:       return json({ ok: false, error: 'פעולה לא מוכרת' });
+    }
+  } catch (err) {
+    return json({ ok: false, error: String(err && err.message || err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---------- עזר ----------
+function json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function sheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(HEADERS);
+    sh.setFrozenRows(1);
+    sh.setRightToLeft(true);
+  }
+  return sh;
+}
+
+function folder() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder('תמונות החנות');
+  props.setProperty('FOLDER_ID', f.getId());
+  return f;
+}
+
+function readProducts() {
+  const sh = sheet();
+  const values = sh.getDataRange().getValues();
+  values.shift();
+  return values
+    .filter(r => r[0])
+    .map(r => {
+      const p = {};
+      HEADERS.forEach((h, i) => p[h] = r[i]);
+      p.price = Number(p.price) || 0;
+      p.order = Number(p.order) || 0;
+      p.soldOut = p.soldOut === true || p.soldOut === 'TRUE';
+      p.created = p.created ? new Date(p.created).getTime() : 0;
+      return p;
+    })
+    .sort((a, b) => a.order - b.order || b.created - a.created);
+}
+
+function findRow(sh, id) {
+  const ids = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();
+  for (let i = 1; i < ids.length; i++) if (String(ids[i][0]) === String(id)) return i + 1;
+  return -1;
+}
+
+function saveImage(image) {
+  // image = { data: base64 בלי הקידומת, type: 'image/jpeg', name: '...' }
+  const blob = Utilities.newBlob(Utilities.base64Decode(image.data), image.type || 'image/jpeg', image.name || 'photo.jpg');
+  const file = folder().createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return file.getId();
+}
+
+function saveProduct(p, image) {
+  const sh = sheet();
+  const name = String(p.name || '').trim();
+  if (!name) throw new Error('חסר שם לתכשיט');
+
+  let row = p.id ? findRow(sh, p.id) : -1;
+  let old = null;
+  if (row > 0) old = sh.getRange(row, 1, 1, HEADERS.length).getValues()[0];
+
+  let imageId = old ? old[5] : '';
+  if (image && image.data) {
+    if (imageId) { try { DriveApp.getFileById(imageId).setTrashed(true); } catch (e) {} }
+    imageId = saveImage(image);
+  }
+
+  const rec = [
+    old ? old[0] : Utilities.getUuid().slice(0, 8),
+    name,
+    Number(p.price) || 0,
+    String(p.category || 'אחר').trim(),
+    String(p.desc || '').trim(),
+    imageId,
+    !!p.soldOut,
+    old ? old[7] : 0,
+    old ? old[8] : new Date()
+  ];
+
+  if (row > 0) sh.getRange(row, 1, 1, HEADERS.length).setValues([rec]);
+  else sh.appendRow(rec);
+
+  const out = {};
+  HEADERS.forEach((h, i) => out[h] = rec[i]);
+  out.created = new Date(out.created).getTime();
+  return out;
+}
+
+function deleteProduct(id) {
+  const sh = sheet();
+  const row = findRow(sh, id);
+  if (row < 0) return;
+  const imageId = sh.getRange(row, 6).getValue();
+  if (imageId) { try { DriveApp.getFileById(imageId).setTrashed(true); } catch (e) {} }
+  sh.deleteRow(row);
+}
+
+function reorder(ids) {
+  const sh = sheet();
+  ids.forEach((id, i) => {
+    const row = findRow(sh, id);
+    if (row > 0) sh.getRange(row, 8).setValue(i + 1);
+  });
+}
+
+// הריצו פעם אחת מהעורך כדי לאשר הרשאות לגיליון ולדרייב
+function setup() {
+  sheet();
+  folder();
+  Logger.log('מוכן! עכשיו: פריסה > פריסה חדשה > אפליקציית אינטרנט');
+}
