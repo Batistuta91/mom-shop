@@ -86,6 +86,7 @@ textarea{min-height:70px}
 #items{display:grid;gap:10px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border-bottom:1px solid var(--line);padding-bottom:10px}
 .qty{display:flex;align-items:center;gap:6px}
+.qty button:disabled{opacity:.35}
 .qty button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
 #total{font-size:22px;font-weight:700}
 .wa{display:block;text-align:center;background:#25d366;color:#08311a;font-weight:700;text-decoration:none;border-radius:999px;padding:14px;margin-top:6px}
@@ -96,10 +97,16 @@ textarea{min-height:70px}
 
 /* מסך ניהול */
 #admin .panel{width:min(640px,100%)}
-.aitem{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-block:8px}
+.aitem{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:center;border-bottom:1px solid var(--line);padding-block:10px}
+.aitem .abtns{grid-column:1/-1;justify-content:flex-start}
+.tag{font-size:14px;color:var(--coral);font-weight:700}
 .aitem .th{width:64px;height:64px;border-radius:10px;background:var(--paper);overflow:hidden}
 .aitem .th img{width:100%;height:100%;object-fit:cover}
 .aitem small{display:block;opacity:.7}
+.stk{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:15px}
+.stk button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700}
+.stk button:disabled{opacity:.35}
+.stk .zero{color:#a0281a;font-weight:700}
 .abtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
 .abtns button{border:1px solid var(--line);background:var(--soft);border-radius:10px;min-height:40px;padding:4px 10px;color:var(--ink)}
 .photo{display:grid;place-items:center;aspect-ratio:4/3;border:2px dashed var(--line);border-radius:14px;background:var(--paper);overflow:hidden;cursor:pointer;text-align:center;padding:10px}
@@ -252,9 +259,11 @@ textarea{min-height:70px}
         <datalist id="catList"></datalist>
         <label for="fDesc">תיאור קצר</label>
         <textarea id="fDesc"></textarea>
+        <label for="fStock">כמות במלאי (להשאיר ריק = ללא הגבלה)</label>
+        <input id="fStock" type="number" inputmode="numeric" min="0" step="1" placeholder="למשל 3">
         <label for="fAlt">מה רואים בתמונה? (לאנשים עיוורים, לא חובה)</label>
         <input id="fAlt" placeholder="למשל: שרשרת חרוזי טורקיז עם תליון טיפה">
-        <label class="chk"><input type="checkbox" id="fSold"> אזל מהמלאי</label>
+        <label class="chk"><input type="checkbox" id="fSold"> להסתיר מהמכירה זמנית (אזל)</label>
         <p style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn" type="submit" id="saveBtn">שמירה</button>
           <button class="btn alt" type="button" id="cancelBtn">ביטול</button>
@@ -278,12 +287,15 @@ const imgUrl = id => id ? `https://lh3.googleusercontent.com/d/${encodeURICompon
 const store = { get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d } catch(e){ return d } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)) } catch(e){} } };
 
 const DEMO = [
-  {id:"d1",name:"טיפת ים",price:180,category:"שרשראות",desc:"חרוזי זכוכית בגווני טורקיז ותליון טיפה."},
+  {id:"d1",name:"טיפת ים",price:180,stock:2,category:"שרשראות",desc:"חרוזי זכוכית בגווני טורקיז ותליון טיפה."},
   {id:"d2",name:"צמיד קיץ",price:90,category:"צמידים",desc:"צמיד גמיש בצבעים שמחים."},
   {id:"d3",name:"עגילי טיפה",price:85,category:"עגילים",desc:"זוג עגילי טיפה תואמים לשרשרת."}
 ];
 const PLACEHOLDER = `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M20 30 Q100 240 180 30" fill="none" stroke="#c9a14a" stroke-width="2"/>${Array.from({length:13},(_,i)=>{const t=i/12;return `<circle cx="${20+160*t}" cy="${30+104*4*t*(1-t)}" r="10" fill="url(#g${i%3+1})"/>`}).join("")}</svg>`;
 
+const hasStock = p => p.stock !== "" && p.stock !== null && p.stock !== undefined && !isNaN(Number(p.stock));
+const isOut = p => p.soldOut || (hasStock(p) && Number(p.stock) <= 0);
+const maxQty = p => hasStock(p) ? Number(p.stock) : 99;
 let products = store.get("products", []);
 let cart = store.get("cart", {});
 let filter = "הכל";
@@ -340,24 +352,26 @@ function renderGrid(){
   if(!list.length){ $("grid").innerHTML = `<div class="msg">עוד אין כאן תכשיטים. בקרוב!</div>`; return; }
   $("grid").innerHTML = list.map(p => `
     <article class="card">
-      <div class="pic">${p.imageId ? `<img src="${imgUrl(p.imageId)}" alt="${esc(p.alt || (p.name + (p.desc ? ", " + p.desc : "")))}" loading="lazy">` : PLACEHOLDER}${p.soldOut?`<span class="sold">אזל</span>`:""}</div>
+      <div class="pic">${p.imageId ? `<img src="${imgUrl(p.imageId)}" alt="${esc(p.alt || (p.name + (p.desc ? ", " + p.desc : "")))}" loading="lazy">` : PLACEHOLDER}${isOut(p)?`<span class="sold">אזל</span>`:""}</div>
       <div class="body">
         <h3>${esc(p.name)}</h3>
         <p>${esc(p.desc)}</p>
+        ${!isOut(p) && hasStock(p) && Number(p.stock) <= 3 ? `<span class="tag">${Number(p.stock)===1?"נשאר אחרון!":"נשארו רק "+Number(p.stock)}</span>` : ""}
         <div class="row"><span class="price">${fmt(p.price)}</span>
-          ${p.soldOut ? `<button type="button" class="add" disabled>אזל</button>` :
+          ${isOut(p) ? `<button type="button" class="add" disabled>אזל</button>` :
           `<button type="button" class="add${cart[p.id]?" done":""}" data-id="${esc(p.id)}" aria-label="${cart[p.id]?"נמצא בסל, להוסיף עוד":"הוספה לסל"}: ${esc(p.name)}">${cart[p.id]?"בסל ✓":"הוספה לסל"}</button>`}
         </div>
       </div>
     </article>`).join("");
 }
 function renderCart(){
+  for(const id of Object.keys(cart)){ const p = products.find(x => x.id === id); if(p && cart[id] > maxQty(p)) cart[id] = maxQty(p); if(!cart[id] || (p && isOut(p))) delete cart[id]; }
   const ids = Object.keys(cart).filter(id => cart[id] > 0 && products.some(p => p.id === id));
   const get = id => products.find(p => p.id === id);
   const count = ids.reduce((a,id) => a + cart[id], 0);
   const total = ids.reduce((a,id) => a + cart[id] * get(id).price, 0);
   $("cartCount").textContent = count;
-  $("items").innerHTML = ids.length ? ids.map(id => { const p = get(id); return `<div class="it"><b>${esc(p.name)}</b><span>${fmt(p.price*cart[id])}</span><div class="qty"><button type="button" data-q="-1" data-id="${esc(id)}" aria-label="הפחתת כמות ${esc(p.name)}">−</button><span aria-label="כמות">${cart[id]}</span><button type="button" data-q="1" data-id="${esc(id)}" aria-label="הוספת כמות ${esc(p.name)}">+</button></div></div>`; }).join("") : `<p>הסל ריק עדיין.</p>`;
+  $("items").innerHTML = ids.length ? ids.map(id => { const p = get(id); return `<div class="it"><b>${esc(p.name)}</b><span>${fmt(p.price*cart[id])}</span><div class="qty"><button type="button" data-q="-1" data-id="${esc(id)}" aria-label="הפחתת כמות ${esc(p.name)}">−</button><span aria-label="כמות">${cart[id]}</span><button type="button" data-q="1" data-id="${esc(id)}" aria-label="הוספת כמות ${esc(p.name)}"${cart[id] >= maxQty(p) ? " disabled" : ""}>+</button></div></div>`; }).join("") : `<p>הסל ריק עדיין.</p>`;
   $("total").textContent = ids.length ? `סה״כ: ${fmt(total)}` : "";
   const name = $("cName").value.trim(), note = $("cNote").value.trim();
   const lines = ids.map(id => { const p = get(id); return `• ${p.name} × ${cart[id]} – ${fmt(p.price*cart[id])}`; });
@@ -370,8 +384,8 @@ function renderCart(){
 function renderAll(){ renderFilters(); renderGrid(); renderCart(); if(password) renderAdmin(); }
 
 $("filters").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; filter = b.dataset.c; renderFilters(); renderGrid(); });
-$("grid").addEventListener("click", e => { const b = e.target.closest(".add[data-id]"); if(!b) return; cart[b.dataset.id] = (cart[b.dataset.id]||0) + 1; store.set("cart", cart); renderGrid(); renderCart(); toast("נוסף לסל"); });
-$("items").addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if(!b) return; const id = b.dataset.id; cart[id] = Math.max(0, (cart[id]||0) + Number(b.dataset.q)); if(!cart[id]) delete cart[id]; store.set("cart", cart); renderCart(); renderGrid(); });
+$("grid").addEventListener("click", e => { const b = e.target.closest(".add[data-id]"); if(!b) return; const pr = products.find(x => x.id === b.dataset.id); if((cart[b.dataset.id]||0) >= maxQty(pr)) return toast(`יש במלאי רק ${maxQty(pr)}`); cart[b.dataset.id] = (cart[b.dataset.id]||0) + 1; store.set("cart", cart); renderGrid(); renderCart(); toast("נוסף לסל"); });
+$("items").addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if(!b) return; const id = b.dataset.id; const pr = products.find(x => x.id === id); cart[id] = Math.min(maxQty(pr), Math.max(0, (cart[id]||0) + Number(b.dataset.q))); if(!cart[id]) delete cart[id]; store.set("cart", cart); renderCart(); renderGrid(); });
 ["cName","cNote"].forEach(i => $(i).addEventListener("input", renderCart));
 $("cAgree").addEventListener("change", renderCart);
 
@@ -412,7 +426,10 @@ function renderAdmin(){
   $("adminList").innerHTML = products.length ? products.map((p,i) => `
     <div class="aitem">
       <div class="th">${p.imageId ? `<img src="${imgUrl(p.imageId)}" alt="">` : ""}</div>
-      <div><b>${esc(p.name)}</b><small>${fmt(p.price)} · ${esc(p.category||"")}${p.soldOut?" · אזל":""}</small></div>
+      <div><b>${esc(p.name)}</b><small>${fmt(p.price)} · ${esc(p.category||"")}${p.soldOut?" · מוסתר":""}</small>
+        <div class="stk">${hasStock(p)
+          ? `<button type="button" data-act="sdec" data-i="${i}" aria-label="הפחתת מלאי ${esc(p.name)}"${Number(p.stock)<=0?" disabled":""}>−</button><span class="${Number(p.stock)<=0?"zero":""}">במלאי: ${Number(p.stock)}</span><button type="button" data-act="sinc" data-i="${i}" aria-label="הוספת מלאי ${esc(p.name)}">+</button>`
+          : `<span>מלאי: ללא הגבלה</span>`}</div></div>
       <div class="abtns">
         <button type="button" data-act="up" data-i="${i}" aria-label="להזיז למעלה"${i===0?" disabled":""}>▲</button>
         <button type="button" data-act="edit" data-i="${i}">עריכה</button>
@@ -424,7 +441,7 @@ function renderAdmin(){
 function openEditor(p){
   editing = p || null; newImage = null;
   $("fName").value = p?.name || ""; $("fPrice").value = p?.price ?? ""; $("fCat").value = p?.category || "";
-  $("fDesc").value = p?.desc || ""; $("fAlt").value = p?.alt || ""; $("fSold").checked = !!p?.soldOut;
+  $("fDesc").value = p?.desc || ""; $("fAlt").value = p?.alt || ""; $("fStock").value = p && hasStock(p) ? Number(p.stock) : (p ? "" : 1); $("fSold").checked = !!p?.soldOut;
   $("photoBox").innerHTML = p?.imageId ? `<img src="${imgUrl(p.imageId)}" alt="">` : "לחצי כאן לצילום או לבחירת תמונה";
   $("editForm").classList.remove("hide"); $("newBtn").classList.add("hide"); $("adminList").classList.add("hide");
   $("fName").focus();
@@ -462,7 +479,7 @@ $("editForm").addEventListener("submit", async e => {
   e.preventDefault();
   const btn = $("saveBtn"); btn.disabled = true; btn.textContent = "שומר…";
   try{
-    const product = { id: editing?.id, name: $("fName").value, price: $("fPrice").value, category: $("fCat").value || "אחר", desc: $("fDesc").value, alt: $("fAlt").value, soldOut: $("fSold").checked };
+    const product = { id: editing?.id, name: $("fName").value, price: $("fPrice").value, category: $("fCat").value || "אחר", desc: $("fDesc").value, alt: $("fAlt").value, stock: $("fStock").value, soldOut: $("fSold").checked };
     const { product: saved } = await api({ action:"save", product, image: newImage });
     const i = products.findIndex(p => p.id === saved.id);
     if(i >= 0) products[i] = saved; else products.unshift(saved);
@@ -479,6 +496,14 @@ $("adminList").addEventListener("click", async e => {
   if(b.dataset.act === "del"){
     if(b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "בטוחה?"; setTimeout(() => { b.dataset.sure=""; b.textContent="מחיקה"; }, 3000); return; }
     try{ await api({ action:"delete", id:p.id }); products.splice(i,1); store.set("products", products); renderAll(); toast("נמחק"); } catch(err){ toast(err.message); }
+  }
+  if(b.dataset.act === "sdec" || b.dataset.act === "sinc"){
+    const prev = p.stock;
+    p.stock = Math.max(0, Number(p.stock) + (b.dataset.act === "sinc" ? 1 : -1));
+    renderAll();
+    try{ const r = await api({ action:"stock", id:p.id, stock:p.stock }); p.stock = r.stock; store.set("products", products); }
+    catch(err){ p.stock = prev; renderAll(); toast(err.message); }
+    return;
   }
   if(b.dataset.act === "up" && i > 0){
     [products[i-1], products[i]] = [products[i], products[i-1]];

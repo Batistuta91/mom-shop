@@ -7,7 +7,7 @@
 const ADMIN_PASSWORD = 'שנו-אותי-1234';
 
 const SHEET_NAME = 'מוצרים';
-const HEADERS = ['id', 'name', 'price', 'category', 'desc', 'imageId', 'soldOut', 'order', 'created', 'alt'];
+const HEADERS = ['id', 'name', 'price', 'category', 'desc', 'imageId', 'soldOut', 'order', 'created', 'alt', 'stock'];
 
 // ---------- קריאה (כל הגולשים) ----------
 function doGet(e) {
@@ -31,6 +31,7 @@ function doPost(e) {
       case 'login':  return json({ ok: true });
       case 'save':   return json({ ok: true, product: saveProduct(req.product || {}, req.image) });
       case 'delete': deleteProduct(req.id); return json({ ok: true });
+      case 'stock':  return json({ ok: true, stock: setStock(req.id, req.stock) });
       case 'reorder': reorder(req.ids || []); return json({ ok: true });
       default:       return json({ ok: false, error: 'פעולה לא מוכרת' });
     }
@@ -82,6 +83,7 @@ function readProducts() {
       p.order = Number(p.order) || 0;
       p.soldOut = p.soldOut === true || p.soldOut === 'TRUE';
       p.created = p.created ? new Date(p.created).getTime() : 0;
+      p.stock = (p.stock === '' || p.stock === null) ? '' : Number(p.stock);
       return p;
     })
     .sort((a, b) => a.order - b.order || b.created - a.created);
@@ -126,7 +128,8 @@ function saveProduct(p, image) {
     !!p.soldOut,
     old ? old[7] : 0,
     old ? old[8] : new Date(),
-    String(p.alt || '').trim()
+    String(p.alt || '').trim(),
+    cleanStock(p.stock)
   ];
 
   if (row > 0) sh.getRange(row, 1, 1, HEADERS.length).setValues([rec]);
@@ -136,6 +139,22 @@ function saveProduct(p, image) {
   HEADERS.forEach((h, i) => out[h] = rec[i]);
   out.created = new Date(out.created).getTime();
   return out;
+}
+
+// ריק = ללא הגבלה, אחרת מספר שלם 0 ומעלה
+function cleanStock(v) {
+  if (v === '' || v === null || v === undefined) return '';
+  const n = Math.max(0, Math.floor(Number(v)));
+  return isNaN(n) ? '' : n;
+}
+
+function setStock(id, stock) {
+  const sh = sheet();
+  const row = findRow(sh, id);
+  if (row < 0) throw new Error('התכשיט לא נמצא');
+  const v = cleanStock(stock);
+  sh.getRange(row, HEADERS.indexOf('stock') + 1).setValue(v);
+  return v;
 }
 
 function deleteProduct(id) {
