@@ -136,7 +136,38 @@ legend{font-weight:700;font-size:18px;padding:0 6px;color:var(--deep-ink)}
 .warn{color:#a0281a;font-size:14px;margin:0}
 .hint{font-size:13px;opacity:.75;margin:0}
 .savebar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#12302e;color:#fff;padding:10px 20px;border-radius:999px;z-index:20;font-weight:600}
+/* ----- מצב עריכה ----- */
+.panel.small{height:auto;bottom:auto;border-radius:0 0 18px 0}
+#editbar{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#111;color:#fff;display:flex;flex-wrap:nowrap;overflow-x:auto;align-items:center;gap:6px;padding:8px max(2vw,10px);padding-bottom:max(8px,env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0004}
+#editbar .ebTitle{font-weight:700;margin-inline-end:auto;font-size:15px}
+#editbar .eb{flex:none;border:1px solid #fff6;background:#222;color:#fff;border-radius:999px;min-height:44px;padding:6px 13px;font-weight:600;font-size:15px}
+@media(max-width:700px){#editbar .ebTitle{display:none}}
+#editbar .eb.main{background:#25d366;color:#08311a;border-color:#25d366}
+#editbar .eb:disabled{opacity:.45}
+body.editing{padding-bottom:80px}
+body.editing #a11yBtn,body.editing #a11yPanel{display:none}
+body.editing [contenteditable]{outline:2px dashed color-mix(in srgb,currentColor 45%,transparent);outline-offset:3px;border-radius:4px;cursor:text;min-width:2ch}
+body.editing [contenteditable]:hover{outline-color:var(--gold)}
+body.editing [contenteditable]:focus{outline:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+body.editing [contenteditable]:empty::before{content:attr(data-ph);opacity:.5}
+body.editing #filters,body.editing .add{display:none}
+.heroPic{position:relative}
+.heroEdit{display:none;position:absolute;inset:auto 0 12px 0;justify-content:center;gap:8px;flex-wrap:wrap}
+body.editing .heroEdit{display:flex}
+.heroEdit button{border:0;border-radius:999px;min-height:44px;padding:8px 18px;font-weight:700;background:#fff;color:#111;box-shadow:0 2px 10px #0005}
+.heroPic:not(.has) .heroEdit .rm{display:none}
+.card.ed .pic{cursor:pointer}
+.picHint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#111c;color:#fff;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;white-space:nowrap}
+.card.ed .price span[contenteditable]{display:inline-block;min-width:3ch}
+.card.ed .cat{font-size:14px;opacity:.7}
+.card.ed .abtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.card.ed .abtns button{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:4px 10px;color:var(--ink);font-size:14px}
+.card.ed .abtns button:disabled{opacity:.35}
+.card.ed .abtns .danger{color:#a0281a}
+.newcard{border:3px dashed var(--line);background:transparent;color:var(--deep-ink);font:700 20px Assistant,sans-serif;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.newcard span{font-size:56px;line-height:1}
+.hint{font-size:13px;opacity:.75}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#12302e;color:#fff;padding:10px 20px;border-radius:999px;z-index:20;font-weight:600}
 </style>
 </head>
 <body>
@@ -160,6 +191,7 @@ legend{font-weight:700;font-size:18px;padding:0 6px;color:var(--deep-ink)}
       <p data-k="heroText">כל פריט נוצר ביד, חרוז אחרי חרוז, ואין שני פריטים זהים.</p>
       <a class="cta" href="#shop">לקולקציה</a>
     </div>
+    <div class="heroPic" id="heroPic">
     <img id="heroImg" class="hide" alt="">
     <svg id="heroArt" viewBox="0 0 520 420" role="img" aria-label="איור של שרשרת חרוזים עם תליון">
       <defs>
@@ -178,6 +210,8 @@ legend{font-weight:700;font-size:18px;padding:0 6px;color:var(--deep-ink)}
         <circle cx="0" cy="-4" r="9" fill="none" stroke="url(#g1)" stroke-width="5"/>
       </g>
     </svg>
+    <div class="heroEdit"><button type="button" data-h="change">החלפת תמונה</button><button type="button" data-h="remove" class="rm">חזרה לאיור</button></div>
+    </div>
   </div>
 </header>
 
@@ -247,72 +281,100 @@ legend{font-weight:700;font-size:18px;padding:0 6px;color:var(--deep-ink)}
   </aside>
 </div>
 
-<!-- ניהול -->
-<div id="admin" class="drawer" aria-hidden="true">
+<!-- ===== ניהול: עריכה בתוך הדף ===== -->
+<div id="login" class="drawer" aria-hidden="true">
   <div class="shade" data-close></div>
-  <aside class="panel" role="dialog" aria-modal="true" aria-label="ניהול החנות">
-    <header><h2>ניהול החנות</h2><button class="x" type="button" data-close aria-label="סגירה">×</button></header>
-
+  <aside class="panel small" role="dialog" aria-modal="true" aria-label="כניסה לעריכת האתר">
+    <header><h2>כניסה לעריכה</h2><button class="x" type="button" data-close aria-label="סגירה">×</button></header>
     <form id="loginForm">
       <label for="pw">סיסמה</label>
       <input id="pw" type="password" autocomplete="current-password">
-      <p><button class="btn" type="submit">כניסה</button></p>
+      <p><button class="btn" type="submit" id="loginBtn">כניסה</button></p>
     </form>
-
-    <div id="adminBody" class="hide">
-      <div class="tabs" role="tablist" aria-label="אזורי ניהול">
-        <button type="button" role="tab" id="tabBtnP" aria-selected="true" aria-controls="tabP">התכשיטים</button>
-        <button type="button" role="tab" id="tabBtnS" aria-selected="false" aria-controls="tabS">הגדרות האתר</button>
-      </div>
-
-      <div id="tabS" role="tabpanel" aria-labelledby="tabBtnS" class="hide">
-        <form id="setForm"></form>
-        <form id="pwForm">
-          <fieldset><legend>שינוי סיסמה</legend>
-            <label for="pwCur">סיסמה נוכחית</label>
-            <input id="pwCur" type="password" autocomplete="current-password" required>
-            <label for="pwNew">סיסמה חדשה (לפחות 8 תווים)</label>
-            <input id="pwNew" type="password" autocomplete="new-password" minlength="8" required>
-            <label for="pwNew2">הסיסמה החדשה שוב</label>
-            <input id="pwNew2" type="password" autocomplete="new-password" minlength="8" required>
-            <label class="chk"><input type="checkbox" id="pwShow"> להציג את הסיסמאות</label>
-            <p class="warn hide" id="pwMsg" role="status"></p>
-            <p><button class="btn" type="submit" id="pwBtn">שינוי סיסמה</button></p>
-          </fieldset>
-        </form>
-      </div>
-
-      <div id="tabP" role="tabpanel" aria-labelledby="tabBtnP">
-      <p><button class="btn" type="button" id="newBtn">+ תכשיט חדש</button></p>
-
-      <form id="editForm" class="hide">
-        <div class="photo" id="photoBox" role="button" tabindex="0">לחצי כאן לצילום או לבחירת תמונה</div>
-        <input id="photoInput" type="file" accept="image/*" class="hide">
-        <label for="fName">שם התכשיט</label>
-        <input id="fName" required>
-        <div class="two">
-          <div><label for="fPrice">מחיר (₪)</label><input id="fPrice" type="number" inputmode="numeric" min="0" required></div>
-          <div><label for="fCat">קטגוריה</label><input id="fCat" list="catList" placeholder="שרשראות"></div>
-        </div>
-        <datalist id="catList"></datalist>
-        <label for="fDesc">תיאור קצר</label>
-        <textarea id="fDesc"></textarea>
-        <label for="fStock">כמות במלאי (להשאיר ריק = ללא הגבלה)</label>
-        <input id="fStock" type="number" inputmode="numeric" min="0" step="1" placeholder="למשל 3">
-        <label for="fAlt">מה רואים בתמונה? (לאנשים עיוורים, לא חובה)</label>
-        <input id="fAlt" placeholder="למשל: שרשרת חרוזי טורקיז עם תליון טיפה">
-        <label class="chk"><input type="checkbox" id="fSold"> להסתיר מהמכירה זמנית (אזל)</label>
-        <p style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" type="submit" id="saveBtn">שמירה</button>
-          <button class="btn alt" type="button" id="cancelBtn">ביטול</button>
-        </p>
-      </form>
-
-      <div id="adminList"></div>
-      </div>
-      <p><button class="btn alt" type="button" id="logoutBtn">יציאה</button></p>
-    </div>
   </aside>
+</div>
+
+<!-- עריכת תכשיט (הגדרות מלאות / תכשיט חדש) -->
+<div id="pedit" class="drawer" aria-hidden="true">
+  <div class="shade" data-close></div>
+  <aside class="panel" role="dialog" aria-modal="true" aria-labelledby="peTitle">
+    <header><h2 id="peTitle">תכשיט</h2><button class="x" type="button" data-close aria-label="סגירה">×</button></header>
+    <form id="editForm">
+      <div class="photo" id="photoBox" role="button" tabindex="0">לחצי כאן לצילום או לבחירת תמונה</div>
+      <input id="photoInput" type="file" accept="image/*" class="hide">
+      <label for="fName">שם התכשיט</label>
+      <input id="fName" required>
+      <div class="two">
+        <div><label for="fPrice">מחיר (₪)</label><input id="fPrice" type="number" inputmode="numeric" min="0" required></div>
+        <div><label for="fCat">קטגוריה</label><input id="fCat" list="catList" placeholder="שרשראות"></div>
+      </div>
+      <datalist id="catList"></datalist>
+      <label for="fDesc">תיאור קצר</label>
+      <textarea id="fDesc"></textarea>
+      <label for="fStock">כמות במלאי (להשאיר ריק = ללא הגבלה)</label>
+      <input id="fStock" type="number" inputmode="numeric" min="0" step="1" placeholder="למשל 3">
+      <label for="fAlt">מה רואים בתמונה? (לאנשים עיוורים, לא חובה)</label>
+      <input id="fAlt" placeholder="למשל: שרשרת חרוזי טורקיז עם תליון טיפה">
+      <label class="chk"><input type="checkbox" id="fSold"> להסתיר מהמכירה זמנית (אזל)</label>
+      <p style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" type="submit" id="saveBtn">שמירה</button>
+        <button class="btn alt" type="button" data-close>ביטול</button>
+      </p>
+    </form>
+  </aside>
+</div>
+
+<!-- צבעים -->
+<div id="colors" class="drawer" aria-hidden="true">
+  <div class="shade" data-close></div>
+  <aside class="panel" role="dialog" aria-modal="true" aria-label="צבעי האתר">
+    <header><h2>צבעי האתר</h2><button class="x" type="button" data-close aria-label="סגירה">×</button></header>
+    <p class="hint">הצבעים מתחלפים באתר מיד. הם נשמרים כשלוחצים "שמירה" בסרגל התחתון.</p>
+    <div class="pal" id="pal"></div>
+    <div class="colors">
+      <div><label for="s_colorMain">צבע ראשי</label><input type="color" id="s_colorMain"></div>
+      <div><label for="s_colorAccent">כפתורים</label><input type="color" id="s_colorAccent"></div>
+      <div><label for="s_colorGold">עיטורים</label><input type="color" id="s_colorGold"></div>
+    </div>
+    <p class="warn hide" id="colorWarn" role="status"></p>
+    <p><button class="btn" type="button" data-close>סיום</button></p>
+  </aside>
+</div>
+
+<!-- פרטי העסק + סיסמה -->
+<div id="bizd" class="drawer" aria-hidden="true">
+  <div class="shade" data-close></div>
+  <aside class="panel" role="dialog" aria-modal="true" aria-label="פרטי העסק">
+    <header><h2>פרטי העסק</h2><button class="x" type="button" data-close aria-label="סגירה">×</button></header>
+    <form id="bizForm"></form>
+    <form id="pwForm">
+      <fieldset><legend>שינוי סיסמה</legend>
+        <label for="pwCur">סיסמה נוכחית</label>
+        <input id="pwCur" type="password" autocomplete="current-password" required>
+        <label for="pwNew">סיסמה חדשה (לפחות 8 תווים)</label>
+        <input id="pwNew" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="pwNew2">הסיסמה החדשה שוב</label>
+        <input id="pwNew2" type="password" autocomplete="new-password" minlength="8" required>
+        <label class="chk"><input type="checkbox" id="pwShow"> להציג את הסיסמאות</label>
+        <p class="warn hide" id="pwMsg" role="status"></p>
+        <p><button class="btn" type="submit" id="pwBtn">שינוי סיסמה</button></p>
+      </fieldset>
+    </form>
+  </aside>
+</div>
+
+<input id="cardPhoto" type="file" accept="image/*" class="hide">
+<input id="heroInput" type="file" accept="image/*" class="hide">
+
+<!-- סרגל עריכה -->
+<div id="editbar" class="hide" role="toolbar" aria-label="סרגל עריכת האתר">
+  <span class="ebTitle">מצב עריכה</span>
+  <button type="button" class="eb main" id="ebSave" disabled>שמירה</button>
+  <button type="button" class="eb" id="ebUndo" disabled>ביטול שינויים</button>
+  <button type="button" class="eb" id="ebNew">+ תכשיט</button>
+  <button type="button" class="eb" id="ebColors">צבעים</button>
+  <button type="button" class="eb" id="ebBiz">פרטי העסק</button>
+  <button type="button" class="eb" id="ebExit">יציאה</button>
 </div>
 
 <div id="toast" class="hide" role="status"></div>
@@ -358,6 +420,7 @@ function applySettings(){
   $("biz").textContent = [CONFIG.ownerName, CONFIG.businessId && `${CONFIG.businessType} ${CONFIG.businessId}`, CONFIG.address, CONFIG.email].filter(Boolean).join(" · ");
   $("shipNote").textContent = `המחירים סופיים. ${CONFIG.shipping}`;
   const hasImg = !!CONFIG.heroImageId;
+  $("heroPic").classList.toggle("has", hasImg);
   $("heroImg").classList.toggle("hide", !hasImg); $("heroArt").classList.toggle("hide", hasImg);
   if(hasImg){ $("heroImg").src = imgUrl(CONFIG.heroImageId).replace("=w900","=w1400"); $("heroImg").alt = CONFIG.heroTitle || CONFIG.shopName; }
 }
@@ -400,6 +463,7 @@ function renderFilters(){
   $("filters").innerHTML = list.length > 2 ? list.map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${c===filter}">${esc(c)}</button>`).join("") : "";
 }
 function renderGrid(){
+  if(typeof editMode !== "undefined" && editMode) return renderEditGrid();
   const list = products.filter(p => filter==="הכל" || (p.category||"אחר")===filter);
   if(!list.length){ $("grid").innerHTML = `<div class="msg">עוד אין כאן תכשיטים. בקרוב!</div>`; return; }
   $("grid").innerHTML = list.map(p => `
@@ -415,6 +479,30 @@ function renderGrid(){
         </div>
       </div>
     </article>`).join("");
+}
+function renderEditGrid(){
+  const n = products.length;
+  $("grid").innerHTML = `<button type="button" class="card newcard" data-new><span>+</span>תכשיט חדש</button>` + products.map((p,i) => {
+    const src = p._preview || (p.imageId ? imgUrl(p.imageId) : "");
+    return `
+    <article class="card ed" data-pid="${esc(p.id)}">
+      <div class="pic" data-act="photo" role="button" tabindex="0" aria-label="החלפת התמונה של ${esc(p.name)}">${src ? `<img src="${src}" alt="">` : PLACEHOLDER}<span class="picHint">${src ? "החלפת תמונה" : "הוספת תמונה"}</span>${p.soldOut?`<span class="sold">מוסתר</span>`:isOut(p)?`<span class="sold">אזל</span>`:""}</div>
+      <div class="body">
+        <h3 data-f="name" contenteditable="${supportsPlain?"plaintext-only":"true"}" aria-label="שם התכשיט">${esc(p.name)}</h3>
+        <p data-f="desc" contenteditable="${supportsPlain?"plaintext-only":"true"}" aria-label="תיאור" data-ph="תיאור קצר…">${esc(p.desc)}</p>
+        <div class="row"><span class="price">₪<span data-f="price" contenteditable="${supportsPlain?"plaintext-only":"true"}" inputmode="numeric" aria-label="מחיר בשקלים">${Number(p.price)||0}</span></span>
+          <span class="cat">${esc(p.category||"")}</span></div>
+        <div class="stk">${hasStock(p)
+          ? `<button type="button" data-act="sdec" aria-label="הפחתת מלאי ${esc(p.name)}"${Number(p.stock)<=0?" disabled":""}>−</button><span class="${Number(p.stock)<=0?"zero":""}">במלאי: ${Number(p.stock)}</span><button type="button" data-act="sinc" aria-label="הוספת מלאי ${esc(p.name)}">+</button>`
+          : `<span>מלאי: ללא הגבלה</span>`}</div>
+        <div class="abtns">
+          <button type="button" data-act="prev" aria-label="להזיז את ${esc(p.name)} מוקדם יותר"${i===0?" disabled":""}>→ קודם</button>
+          <button type="button" data-act="next" aria-label="להזיז את ${esc(p.name)} מאוחר יותר"${i===n-1?" disabled":""}>הבא ←</button>
+          <button type="button" data-act="more">עוד הגדרות</button>
+          <button type="button" data-act="del" class="danger">מחיקה</button>
+        </div>
+      </div>
+    </article>`; }).join("");
 }
 function renderCart(){
   for(const id of Object.keys(cart)){ const p = products.find(x => x.id === id); if(p && cart[id] > maxQty(p)) cart[id] = maxQty(p); if(!cart[id] || (p && isOut(p))) delete cart[id]; }
@@ -433,7 +521,7 @@ function renderCart(){
   $("send").setAttribute("aria-disabled", ok ? "false" : "true");
   if(ok) $("send").removeAttribute("tabindex"); else $("send").setAttribute("tabindex","-1");
 }
-function renderAll(){ renderFilters(); renderGrid(); renderCart(); if(password) renderAdmin(); }
+function renderAll(){ renderFilters(); renderGrid(); renderCart(); }
 
 $("filters").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; filter = b.dataset.c; renderFilters(); renderGrid(); });
 $("grid").addEventListener("click", e => { const b = e.target.closest(".add[data-id]"); if(!b) return; const pr = products.find(x => x.id === b.dataset.id); if((cart[b.dataset.id]||0) >= maxQty(pr)) return toast(`יש במלאי רק ${maxQty(pr)}`); cart[b.dataset.id] = (cart[b.dataset.id]||0) + 1; store.set("cart", cart); renderGrid(); renderCart(); toast("נוסף לסל"); });
@@ -445,7 +533,7 @@ $("cAgree").addEventListener("change", renderCart);
 let lastFocus = null;
 const focusables = el => [...el.querySelectorAll('a[href],button:not([disabled]),input:not(.hide),select,textarea,[tabindex="0"]')].filter(x => x.offsetParent !== null && x.getAttribute("tabindex") !== "-1");
 function openD(id){ lastFocus = document.activeElement; $(id).classList.add("open"); $(id).setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; setTimeout(() => (focusables($(id))[0])?.focus(), 30); }
-function closeD(id){ if(id==="admin" && setSnapshot && !$("tabS").classList.contains("hide")){ Object.assign(CONFIG, setSnapshot); applySettings(); } $(id).classList.remove("open"); $(id).setAttribute("aria-hidden","true"); document.body.style.overflow=""; lastFocus?.focus?.(); if(id==="admin" && location.hash==="#admin") history.replaceState(null,"",location.pathname); }
+function closeD(id){ $(id).classList.remove("open"); $(id).setAttribute("aria-hidden","true"); document.body.style.overflow=""; lastFocus?.focus?.(); if(id==="login" && !editMode && location.hash==="#admin") history.replaceState(null,"",location.pathname); }
 document.querySelectorAll(".drawer").forEach(d => d.addEventListener("click", e => { if(e.target.closest("[data-close]")) closeD(d.id); }));
 addEventListener("keydown", e => {
   const d = document.querySelector(".drawer.open");
@@ -455,11 +543,27 @@ addEventListener("keydown", e => {
 });
 addEventListener("keydown", e => { if(e.key==="Escape") document.querySelectorAll(".drawer.open").forEach(d => closeD(d.id)); });
 $("cartBtn").addEventListener("click", () => openD("cart"));
-function openAdmin(){ openD("admin"); showAdminState(); }
-if(location.hash === "#admin") openAdmin();
-addEventListener("hashchange", () => { if(location.hash === "#admin") openAdmin(); });
 
-/* ---------- ניהול: הגדרות האתר ---------- */
+
+// מקטין את התמונה ל-1200 פיקסל כדי שתעלה מהר
+function shrink(file, max = 1200){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const r = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width*r); c.height = Math.round(img.height*r);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve({ data: c.toDataURL("image/jpeg", 0.82).split(",")[1], type: "image/jpeg", name: (file.name||"photo").replace(/\.\w+$/,"") + ".jpg" });
+    };
+    img.onerror = reject; img.src = url;
+  });
+}
+
+
+/* =====================================================
+   ניהול: עריכה ישירות על הדף
+   ===================================================== */
 const PALETTES = [
   ["טורקיז וזהב", "#0f4c4a", "#c8402a", "#d9a441"],
   ["בורדו ורוד", "#6d1a36", "#b8336a", "#e8b4c0"],
@@ -470,85 +574,237 @@ const PALETTES = [
   ["סגול שזיף", "#4b2e5a", "#c0567a", "#e7c6a0"],
   ["אפור אבן", "#4a5459", "#b5651d", "#c7b299"]
 ];
-const SET_FIELDS = [
-  ["כללי", [["shopName","שם החנות"],["tagline","שורה קצרה מתחת לשם (בתחתית העמוד)"]]],
-  ["פתיחת האתר", [["heroTitle","כותרת ראשית"],["heroText","משפט פתיחה","area"],["heroImage","תמונת פתיחה (במקום האיור)","image"]]],
-  ["נעים להכיר", [["aboutTitle","כותרת"],["aboutText","הטקסט (שורה חדשה = פסקה חדשה)","area"],
-    ["fact1Title","כרטיס 1 – כותרת"],["fact1Text","כרטיס 1 – טקסט"],["fact2Title","כרטיס 2 – כותרת"],["fact2Text","כרטיס 2 – טקסט"],["fact3Title","כרטיס 3 – כותרת"],["fact3Text","כרטיס 3 – טקסט"]]],
-  ["איך מזמינים", [["step1Title","שלב 1 – כותרת"],["step1Text","שלב 1 – טקסט"],["step2Title","שלב 2 – כותרת"],["step2Text","שלב 2 – טקסט"],["step3Title","שלב 3 – כותרת"],["step3Text","שלב 3 – טקסט"]]],
-  ["יצירת קשר", [["phone","וואטסאפ להזמנות (972 ואז המספר בלי 0, למשל 972501234567)","tel"],["phoneShown","המספר כפי שיוצג באתר","tel"],["email","מייל","email"]]],
+const BIZ_FIELDS = [
+  ["יצירת קשר", [["phone","וואטסאפ להזמנות (למשל 0501234567)","tel"],["phoneShown","המספר כפי שיוצג באתר","tel"],["email","מייל","email"]]],
   ["פרטי העסק (חובה לפי חוק הגנת הצרכן)", [["ownerName","שם מלא"],["businessType","סוג עוסק (עוסק פטור / עוסק מורשה)"],["businessId","מספר עוסק או ת\"ז"],["address","כתובת"],["a11yCoordinator","רכז/ת נגישות"]]],
   ["משלוח ותשלום", [["shipping","משלוח ואיסוף","area"],["deliveryDays","זמן אספקה"],["payment","אמצעי תשלום","area"]]]
 ];
-let heroNew = null, heroRemove = false, setSnapshot = null;
 
-function buildSettingsForm(){
-  const f = $("setForm");
-  const colorsBlock = `<fieldset><legend>צבעי האתר</legend>
-      <p class="hint">בחרי ערכה מוכנה או צבעים משלך. הצבעים מתעדכנים באתר מאחור כבר עכשיו, ונשמרים רק אחרי "שמירה".</p>
-      <div class="pal" id="pal">${PALETTES.map((p,i) => `<button type="button" data-pal="${i}" aria-pressed="false"><i>${p.slice(1).map(c => `<b style="background:${c}"></b>`).join("")}</i>${p[0]}</button>`).join("")}</div>
-      <div class="colors">
-        <div><label for="s_colorMain">צבע ראשי</label><input type="color" id="s_colorMain"></div>
-        <div><label for="s_colorAccent">כפתורים</label><input type="color" id="s_colorAccent"></div>
-        <div><label for="s_colorGold">עיטורים</label><input type="color" id="s_colorGold"></div>
-      </div>
-      <p class="warn hide" id="colorWarn" role="status"></p>
-    </fieldset>`;
-  f.innerHTML = colorsBlock + SET_FIELDS.map(([title, fields]) => `<fieldset><legend>${title}</legend>${fields.map(([k,label,type]) => {
-      if(type === "image") return `<label>${label}</label><div class="photo" id="heroBox" role="button" tabindex="0"></div><input id="heroInput" type="file" accept="image/*" class="hide"><button type="button" class="btn alt" id="heroRemove">להחזיר את האיור</button>`;
-      if(type === "area") return `<label for="s_${k}">${label}</label><textarea id="s_${k}"></textarea>`;
-      return `<label for="s_${k}">${label}</label><input id="s_${k}" type="${type||"text"}"${type==="tel"?' inputmode="tel" dir="ltr"':""}${type==="email"?' dir="ltr"':""}>`;
-    }).join("")}</fieldset>`).join("") +
-    `<div class="savebar"><button class="btn" type="submit" id="setSave">שמירת ההגדרות</button><button class="btn alt" type="button" id="setUndo">ביטול שינויים</button></div>`;
+let editMode = false;
+let snapS = null, snapP = null;          // מצב לפני העריכה, לביטול
+let setDirty = false;                     // שינויים בטקסטים/צבעים/פרטים
+const pDirty = new Map();                 // id -> תמונה חדשה (או null) לתכשיטים ששונו
+let heroNew = null, heroRemove = false;
+let photoFor = null;                      // לאיזה תכשיט בוחרים תמונה
+
+const supportsPlain = (() => { const d = document.createElement("div"); d.contentEditable = "plaintext-only"; return d.contentEditable === "plaintext-only"; })();
+const editable = el => { el.contentEditable = supportsPlain ? "plaintext-only" : "true"; el.spellcheck = true; };
+const dirtyCount = () => (setDirty ? 1 : 0) + pDirty.size;
+function refreshBar(){
+  const n = dirtyCount();
+  $("ebSave").disabled = !n; $("ebUndo").disabled = !n;
+  $("ebSave").textContent = n ? `שמירה (${n})` : "שמירה";
 }
-function fillSettingsForm(){
-  setSnapshot = { ...CONFIG }; heroNew = null; heroRemove = false;
-  SET_FIELDS.forEach(([,fields]) => fields.forEach(([k,,type]) => { if(type !== "image") $("s_"+k).value = CONFIG[k] ?? ""; }));
-  ["colorMain","colorAccent","colorGold"].forEach(k => $("s_"+k).value = CONFIG[k]);
-  markPalette(); showHero();
+function markSet(){ setDirty = true; refreshBar(); }
+function markP(id, img){ if(!pDirty.has(id) || img) pDirty.set(id, img || pDirty.get(id) || null); refreshBar(); }
+
+/* ---- כניסה ויציאה ---- */
+function startAdmin(){ if(password) enterEdit(); else openD("login"); }
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  password = $("pw").value;
+  $("loginBtn").disabled = true;
+  try{ await api({ action:"login" }); sessionStorage.setItem("pw", password); $("pw").value=""; closeD("login"); enterEdit(); toast("ברוכה הבאה! לחצי על כל טקסט כדי לשנות אותו"); }
+  catch(err){ password = ""; toast(err.message); }
+  $("loginBtn").disabled = false;
+});
+function enterEdit(){
+  editMode = true;
+  snapS = { ...CONFIG }; snapP = JSON.parse(JSON.stringify(products));
+  setDirty = false; pDirty.clear(); heroNew = null; heroRemove = false;
+  document.body.classList.add("editing");
+  $("editbar").classList.remove("hide");
+  document.querySelectorAll("[data-k],[data-shop-name],#aboutText").forEach(editable);
+  filter = "הכל";
+  renderAll(); refreshBar();
 }
-function showHero(){
-  const id = heroRemove ? "" : CONFIG.heroImageId;
-  $("heroBox").innerHTML = heroNew ? `<img src="data:image/jpeg;base64,${heroNew.data}" alt="">` : id ? `<img src="${imgUrl(id)}" alt="">` : "לחצי כאן להעלאת תמונה משלך";
-  $("heroRemove").classList.toggle("hide", !(heroNew || id));
+function exitEdit(){
+  editMode = false;
+  document.body.classList.remove("editing");
+  $("editbar").classList.add("hide");
+  document.querySelectorAll("[contenteditable]").forEach(el => el.removeAttribute("contenteditable"));
+  if(location.hash === "#admin") history.replaceState(null, "", location.pathname);
+  renderAll();
 }
+$("ebExit").addEventListener("click", () => {
+  if(dirtyCount() && !confirmTwice($("ebExit"), "יש שינויים שלא נשמרו – ליציאה בלי לשמור לחצי שוב")) return;
+  if(dirtyCount()) undoAll();
+  password = ""; sessionStorage.removeItem("pw"); exitEdit();
+});
+addEventListener("beforeunload", e => { if(editMode && dirtyCount()){ e.preventDefault(); e.returnValue = ""; } });
+
+// לחיצה ראשונה מזהירה, שנייה מאשרת
+function confirmTwice(btn, msg){
+  if(btn.dataset.sure === "1"){ btn.dataset.sure = ""; return true; }
+  btn.dataset.sure = "1"; toast(msg); setTimeout(() => btn.dataset.sure = "", 3500); return false;
+}
+
+/* ---- עריכת טקסטים בדף ---- */
+document.addEventListener("input", e => {
+  if(!editMode) return;
+  const el = e.target.closest?.("[contenteditable]"); if(!el) return;
+  if(el.dataset.k){ CONFIG[el.dataset.k] = el.innerText.trim(); markSet(); }
+  else if(el.hasAttribute("data-shop-name")){
+    CONFIG.shopName = el.innerText.trim();
+    document.querySelectorAll("[data-shop-name]").forEach(x => { if(x !== el) x.textContent = CONFIG.shopName; });
+    markSet();
+  }
+  else if(el.id === "aboutText"){ CONFIG.aboutText = el.innerText.replace(/\n{2,}/g, "\n").trim(); markSet(); }
+  else if(el.dataset.f){
+    const p = products.find(x => x.id === el.closest("[data-pid]").dataset.pid); if(!p) return;
+    if(el.dataset.f === "price"){ p.price = Number(el.innerText.replace(/[^\d.]/g, "")) || 0; }
+    else p[el.dataset.f] = el.innerText.trim();
+    markP(p.id);
+  }
+}, true);
+// Enter בכותרות = סיום עריכה (לא שורה חדשה)
+document.addEventListener("keydown", e => {
+  if(!editMode || e.key !== "Enter") return;
+  const el = e.target.closest?.("[contenteditable]");
+  if(el && el.id !== "aboutText" && el.dataset.k !== "heroText"){ e.preventDefault(); el.blur(); }
+}, true);
+// לחיצה על הלוגו בזמן עריכה לא מקפיצה את הדף
+document.addEventListener("click", e => { if(editMode && e.target.closest("a[data-shop-name]")) e.preventDefault(); }, true);
+// מחיר: אחרי עריכה מציג מספר נקי
+document.addEventListener("focusout", e => {
+  const el = e.target; if(!editMode || el.dataset?.f !== "price") return;
+  const p = products.find(x => x.id === el.closest("[data-pid]").dataset.pid); if(p) el.textContent = p.price;
+}, true);
+
+/* ---- תמונת פתיחה ---- */
+$("heroPic").addEventListener("click", e => {
+  if(!editMode) return;
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.h === "change") $("heroInput").click();
+  if(b.dataset.h === "remove"){ heroNew = null; heroRemove = true; CONFIG.heroImageId = ""; applySettings(); markSet(); }
+});
+$("heroInput").addEventListener("change", async () => {
+  const f = $("heroInput").files[0]; if(!f) return; $("heroInput").value = "";
+  try{
+    heroNew = await shrink(f, 1600); heroRemove = false;
+    $("heroImg").src = "data:image/jpeg;base64," + heroNew.data;
+    $("heroImg").classList.remove("hide"); $("heroArt").classList.add("hide"); $("heroPic").classList.add("has");
+    markSet();
+  }catch(e){ toast("לא הצלחתי לקרוא את התמונה"); }
+});
+
+/* ---- תכשיטים: פעולות על הכרטיס ---- */
+$("grid").addEventListener("click", async e => {
+  if(!editMode) return;
+  const add = e.target.closest("[data-new]"); if(add) return openEditor(null);
+  const card = e.target.closest("[data-pid]"); if(!card) return;
+  const p = products.find(x => x.id === card.dataset.pid); if(!p) return;
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const act = b.dataset.act;
+  if(act === "photo"){ photoFor = p.id; $("cardPhoto").click(); return; }
+  if(act === "more") return openEditor(p);
+  if(act === "del"){
+    if(!confirmTwice(b, `למחוק את "${p.name}"? לחצי שוב על מחיקה לאישור`)) return;
+    try{ await api({ action:"delete", id:p.id }); products = products.filter(x => x.id !== p.id); pDirty.delete(p.id); snapP = snapP.filter(x => x.id !== p.id); store.set("products", products); renderAll(); refreshBar(); toast("נמחק"); }
+    catch(err){ toast(err.message); }
+    return;
+  }
+  if(act === "sdec" || act === "sinc"){
+    const prev = p.stock;
+    p.stock = Math.max(0, Number(p.stock) + (act === "sinc" ? 1 : -1));
+    renderGrid();
+    try{ const r = await api({ action:"stock", id:p.id, stock:p.stock }); p.stock = r.stock; const s = snapP.find(x => x.id === p.id); if(s) s.stock = r.stock; store.set("products", products); }
+    catch(err){ p.stock = prev; renderGrid(); toast(err.message); }
+    return;
+  }
+  if(act === "prev" || act === "next"){
+    const i = products.indexOf(p), j = act === "prev" ? i - 1 : i + 1;
+    if(j < 0 || j >= products.length) return;
+    [products[i], products[j]] = [products[j], products[i]];
+    renderGrid();
+    document.querySelector(`[data-pid="${CSS.escape(p.id)}"] [data-act="${act}"]`)?.focus();
+    try{ await api({ action:"reorder", ids: products.map(x => x.id) }); store.set("products", products); } catch(err){ toast(err.message); }
+  }
+});
+$("grid").addEventListener("keydown", e => {
+  if(!editMode || (e.key !== "Enter" && e.key !== " ")) return;
+  const t = e.target.closest('[data-act="photo"],[data-new]'); if(t && !e.target.isContentEditable){ e.preventDefault(); t.click(); }
+});
+$("cardPhoto").addEventListener("change", async () => {
+  const f = $("cardPhoto").files[0]; $("cardPhoto").value = ""; if(!f || !photoFor) return;
+  const p = products.find(x => x.id === photoFor); if(!p) return;
+  try{ const img = await shrink(f); p._preview = "data:image/jpeg;base64," + img.data; markP(p.id, img); renderGrid(); }
+  catch(e){ toast("לא הצלחתי לקרוא את התמונה"); }
+});
+
+/* ---- חלון עריכת תכשיט מלא / חדש ---- */
+function openEditor(p){
+  editing = p || null; newImage = null;
+  $("peTitle").textContent = p ? "עריכת תכשיט" : "תכשיט חדש";
+  $("catList").innerHTML = ["שרשראות","צמידים","עגילים","סטים",...cats()].filter((c,i,a)=>a.indexOf(c)===i).map(c => `<option value="${esc(c)}">`).join("");
+  $("fName").value = p?.name || ""; $("fPrice").value = p?.price ?? ""; $("fCat").value = p?.category || "";
+  $("fDesc").value = p?.desc || ""; $("fAlt").value = p?.alt || ""; $("fStock").value = p && hasStock(p) ? Number(p.stock) : (p ? "" : 1); $("fSold").checked = !!p?.soldOut;
+  const src = p?._preview || (p?.imageId ? imgUrl(p.imageId) : "");
+  $("photoBox").innerHTML = src ? `<img src="${src}" alt="">` : "לחצי כאן לצילום או לבחירת תמונה";
+  openD("pedit");
+}
+$("photoBox").addEventListener("click", () => $("photoInput").click());
+$("photoBox").addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("photoInput").click(); } });
+$("photoInput").addEventListener("change", async () => {
+  const f = $("photoInput").files[0]; if(!f) return;
+  $("photoBox").textContent = "מכין את התמונה…";
+  try{ newImage = await shrink(f); $("photoBox").innerHTML = `<img src="data:image/jpeg;base64,${newImage.data}" alt="">`; }
+  catch(e){ $("photoBox").textContent = "לא הצלחתי לקרוא את התמונה, נסי אחרת"; }
+  $("photoInput").value = "";
+});
+$("editForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("saveBtn"); btn.disabled = true; btn.textContent = "שומר…";
+  try{
+    const product = { id: editing?.id, name: $("fName").value, price: $("fPrice").value, category: $("fCat").value || "אחר", desc: $("fDesc").value, alt: $("fAlt").value, stock: $("fStock").value, soldOut: $("fSold").checked };
+    const image = newImage || (editing && pDirty.get(editing.id)) || null;
+    const { product: saved } = await api({ action:"save", product, image });
+    const i = products.findIndex(p => p.id === saved.id);
+    if(i >= 0) products[i] = saved; else products.unshift(saved);
+    const si = snapP.findIndex(p => p.id === saved.id);
+    if(si >= 0) snapP[si] = JSON.parse(JSON.stringify(saved)); else snapP.unshift(JSON.parse(JSON.stringify(saved)));
+    pDirty.delete(saved.id);
+    store.set("products", products);
+    closeD("pedit"); renderAll(); refreshBar(); toast("נשמר!");
+  }catch(err){ toast(err.message); }
+  btn.disabled = false; btn.textContent = "שמירה";
+});
+$("ebNew").addEventListener("click", () => openEditor(null));
+
+/* ---- צבעים ---- */
+$("pal").innerHTML = PALETTES.map((p,i) => `<button type="button" data-pal="${i}" aria-pressed="false"><i>${p.slice(1).map(c => `<b style="background:${c}"></b>`).join("")}</i>${p[0]}</button>`).join("");
 function markPalette(){
   document.querySelectorAll("#pal button").forEach(b => { const p = PALETTES[b.dataset.pal];
-    b.setAttribute("aria-pressed", String(p[1]===CONFIG.colorMain.toLowerCase() && p[2]===CONFIG.colorAccent.toLowerCase() && p[3]===CONFIG.colorGold.toLowerCase())); });
+    b.setAttribute("aria-pressed", String(p[1]===String(CONFIG.colorMain).toLowerCase() && p[2]===String(CONFIG.colorAccent).toLowerCase() && p[3]===String(CONFIG.colorGold).toLowerCase())); });
 }
 function previewColors(){
   ["colorMain","colorAccent","colorGold"].forEach(k => CONFIG[k] = $("s_"+k).value);
-  const r = applyTheme(CONFIG); markPalette();
-  const w = $("colorWarn");
+  const r = applyTheme(CONFIG); markPalette(); markSet();
   const msg = !r.accOk ? "הכפתורים בצבע הזה יהיו קשים לקריאה. מומלץ צבע כהה או בהיר יותר." : !r.mainOk ? "הצבע הראשי בגוון ביניים – הטקסט עליו עלול להיות פחות קריא." : "";
-  w.textContent = msg; w.classList.toggle("hide", !msg);
+  $("colorWarn").textContent = msg; $("colorWarn").classList.toggle("hide", !msg);
 }
-buildSettingsForm();
-$("setForm").addEventListener("input", e => { if(e.target.type === "color") previewColors(); });
+$("ebColors").addEventListener("click", () => { ["colorMain","colorAccent","colorGold"].forEach(k => $("s_"+k).value = CONFIG[k]); markPalette(); openD("colors"); });
+["s_colorMain","s_colorAccent","s_colorGold"].forEach(i => $(i).addEventListener("input", previewColors));
 $("pal").addEventListener("click", e => { const b = e.target.closest("[data-pal]"); if(!b) return; const p = PALETTES[b.dataset.pal];
   $("s_colorMain").value = p[1]; $("s_colorAccent").value = p[2]; $("s_colorGold").value = p[3]; previewColors(); });
-$("heroBox").addEventListener("click", () => $("heroInput").click());
-$("heroBox").addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("heroInput").click(); } });
-$("heroInput").addEventListener("change", async () => { const f = $("heroInput").files[0]; if(!f) return;
-  $("heroBox").textContent = "מכין את התמונה…";
-  try{ heroNew = await shrink(f, 1600); heroRemove = false; } catch(e){ toast("לא הצלחתי לקרוא את התמונה"); }
-  $("heroInput").value = ""; showHero(); });
-$("heroRemove").addEventListener("click", () => { heroNew = null; heroRemove = true; showHero(); });
-$("setUndo").addEventListener("click", () => { Object.assign(CONFIG, setSnapshot); applySettings(); fillSettingsForm(); toast("השינויים בוטלו"); });
-$("setForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const settings = {};
-  SET_FIELDS.forEach(([,fields]) => fields.forEach(([k,,type]) => { if(type !== "image") settings[k] = $("s_"+k).value.trim(); }));
-  ["colorMain","colorAccent","colorGold"].forEach(k => settings[k] = $("s_"+k).value);
-  if(settings.phone) settings.phone = settings.phone.replace(/\D/g,"").replace(/^0/,"972");
-  if(heroRemove) settings.removeHeroImage = true;
-  const btn = $("setSave"); btn.disabled = true; btn.textContent = "שומר…";
-  try{
-    const r = await api({ action:"settings", settings, heroImage: heroNew });
-    store.set("settings", r.settings); mergeSettings(r.settings); applySettings(); fillSettingsForm(); toast("ההגדרות נשמרו!");
-  }catch(err){ toast(err.message); }
-  btn.disabled = false; btn.textContent = "שמירת ההגדרות";
+
+/* ---- פרטי העסק ---- */
+$("bizForm").innerHTML = BIZ_FIELDS.map(([title, fields]) => `<fieldset><legend>${title}</legend>${fields.map(([k,label,type]) =>
+    type === "area" ? `<label for="b_${k}">${label}</label><textarea id="b_${k}"></textarea>`
+    : `<label for="b_${k}">${label}</label><input id="b_${k}" type="${type||"text"}"${type==="tel"?' inputmode="tel" dir="ltr"':""}${type==="email"?' dir="ltr"':""}>`).join("")}</fieldset>`).join("")
+  + `<p><button class="btn" type="submit">אישור</button> <span class="hint">נשמר יחד עם "שמירה" בסרגל</span></p>`;
+const phoneLocal = v => String(v||"").replace(/^972/, "0");
+$("ebBiz").addEventListener("click", () => {
+  BIZ_FIELDS.forEach(([,f]) => f.forEach(([k]) => $("b_"+k).value = k === "phone" ? phoneLocal(CONFIG[k]) : (CONFIG[k] ?? "")));
+  openD("bizd");
 });
+$("bizForm").addEventListener("submit", e => {
+  e.preventDefault();
+  BIZ_FIELDS.forEach(([,f]) => f.forEach(([k]) => { let v = $("b_"+k).value.trim(); if(k === "phone") v = v.replace(/\D/g,"").replace(/^0/,"972"); CONFIG[k] = v; }));
+  applySettings(); renderCart(); markSet(); closeD("bizd"); toast("עודכן – לא לשכוח ללחוץ שמירה");
+});
+
+/* ---- שינוי סיסמה ---- */
 $("pwShow").addEventListener("change", () => ["pwCur","pwNew","pwNew2"].forEach(i => $(i).type = $("pwShow").checked ? "text" : "password"));
 $("pwForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -567,119 +823,48 @@ $("pwForm").addEventListener("submit", async e => {
   }catch(err){ password = keep; msg(err.message === "סיסמה שגויה" ? "הסיסמה הנוכחית לא נכונה" : err.message); }
   $("pwBtn").disabled = false;
 });
-function showTab(t){
-  $("tabBtnP").setAttribute("aria-selected", String(t==="P")); $("tabBtnS").setAttribute("aria-selected", String(t==="S"));
-  $("tabP").classList.toggle("hide", t!=="P"); $("tabS").classList.toggle("hide", t!=="S");
-  if(t==="S") fillSettingsForm();
-}
-$("tabBtnP").addEventListener("click", () => showTab("P"));
-$("tabBtnS").addEventListener("click", () => showTab("S"));
 
-/* ---------- ניהול ---------- */
-function showAdminState(){
-  $("loginForm").classList.toggle("hide", !!password);
-  $("adminBody").classList.toggle("hide", !password);
-  if(password) renderAdmin(); else setTimeout(() => $("pw").focus(), 50);
-}
-$("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  password = $("pw").value;
-  try{ await api({ action:"login" }); sessionStorage.setItem("pw", password); $("pw").value=""; showAdminState(); toast("ברוכה הבאה!"); }
-  catch(err){ password = ""; toast(err.message); }
-});
-$("logoutBtn").addEventListener("click", () => { password=""; sessionStorage.removeItem("pw"); closeEditor(); showAdminState(); });
-
-function renderAdmin(){
-  $("catList").innerHTML = ["שרשראות","צמידים","עגילים","סטים",...cats()].filter((c,i,a)=>a.indexOf(c)===i).map(c => `<option value="${esc(c)}">`).join("");
-  $("adminList").innerHTML = products.length ? products.map((p,i) => `
-    <div class="aitem">
-      <div class="th">${p.imageId ? `<img src="${imgUrl(p.imageId)}" alt="">` : ""}</div>
-      <div><b>${esc(p.name)}</b><small>${fmt(p.price)} · ${esc(p.category||"")}${p.soldOut?" · מוסתר":""}</small>
-        <div class="stk">${hasStock(p)
-          ? `<button type="button" data-act="sdec" data-i="${i}" aria-label="הפחתת מלאי ${esc(p.name)}"${Number(p.stock)<=0?" disabled":""}>−</button><span class="${Number(p.stock)<=0?"zero":""}">במלאי: ${Number(p.stock)}</span><button type="button" data-act="sinc" data-i="${i}" aria-label="הוספת מלאי ${esc(p.name)}">+</button>`
-          : `<span>מלאי: ללא הגבלה</span>`}</div></div>
-      <div class="abtns">
-        <button type="button" data-act="up" data-i="${i}" aria-label="להזיז למעלה"${i===0?" disabled":""}>▲</button>
-        <button type="button" data-act="edit" data-i="${i}">עריכה</button>
-        <button type="button" data-act="del" data-i="${i}">מחיקה</button>
-      </div>
-    </div>`).join("") : `<p>עוד אין תכשיטים. לחצי על "+ תכשיט חדש".</p>`;
-}
-
-function openEditor(p){
-  editing = p || null; newImage = null;
-  $("fName").value = p?.name || ""; $("fPrice").value = p?.price ?? ""; $("fCat").value = p?.category || "";
-  $("fDesc").value = p?.desc || ""; $("fAlt").value = p?.alt || ""; $("fStock").value = p && hasStock(p) ? Number(p.stock) : (p ? "" : 1); $("fSold").checked = !!p?.soldOut;
-  $("photoBox").innerHTML = p?.imageId ? `<img src="${imgUrl(p.imageId)}" alt="">` : "לחצי כאן לצילום או לבחירת תמונה";
-  $("editForm").classList.remove("hide"); $("newBtn").classList.add("hide"); $("adminList").classList.add("hide");
-  $("fName").focus();
-}
-function closeEditor(){ editing=null; newImage=null; $("editForm").classList.add("hide"); $("newBtn").classList.remove("hide"); $("adminList").classList.remove("hide"); }
-
-$("newBtn").addEventListener("click", () => openEditor(null));
-$("cancelBtn").addEventListener("click", closeEditor);
-$("photoBox").addEventListener("click", () => $("photoInput").click());
-$("photoBox").addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("photoInput").click(); } });
-$("photoInput").addEventListener("change", async () => {
-  const f = $("photoInput").files[0]; if(!f) return;
-  $("photoBox").textContent = "מכין את התמונה…";
-  try{ newImage = await shrink(f); $("photoBox").innerHTML = `<img src="data:image/jpeg;base64,${newImage.data}" alt="">`; }
-  catch(e){ $("photoBox").textContent = "לא הצלחתי לקרוא את התמונה, נסי אחרת"; }
-  $("photoInput").value = "";
-});
-
-// מקטין את התמונה ל-1200 פיקסל כדי שתעלה מהר
-function shrink(file, max = 1200){
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file), img = new Image();
-    img.onload = () => {
-      const r = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement("canvas"); c.width = Math.round(img.width*r); c.height = Math.round(img.height*r);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      resolve({ data: c.toDataURL("image/jpeg", 0.82).split(",")[1], type: "image/jpeg", name: (file.name||"photo").replace(/\.\w+$/,"") + ".jpg" });
-    };
-    img.onerror = reject; img.src = url;
-  });
-}
-
-$("editForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const btn = $("saveBtn"); btn.disabled = true; btn.textContent = "שומר…";
-  try{
-    const product = { id: editing?.id, name: $("fName").value, price: $("fPrice").value, category: $("fCat").value || "אחר", desc: $("fDesc").value, alt: $("fAlt").value, stock: $("fStock").value, soldOut: $("fSold").checked };
-    const { product: saved } = await api({ action:"save", product, image: newImage });
-    const i = products.findIndex(p => p.id === saved.id);
-    if(i >= 0) products[i] = saved; else products.unshift(saved);
-    store.set("products", products);
-    closeEditor(); renderAll(); toast("נשמר!");
-  }catch(err){ toast(err.message); }
-  btn.disabled = false; btn.textContent = "שמירה";
-});
-
-$("adminList").addEventListener("click", async e => {
-  const b = e.target.closest("button[data-act]"); if(!b) return;
-  const i = Number(b.dataset.i), p = products[i];
-  if(b.dataset.act === "edit") return openEditor(p);
-  if(b.dataset.act === "del"){
-    if(b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "בטוחה?"; setTimeout(() => { b.dataset.sure=""; b.textContent="מחיקה"; }, 3000); return; }
-    try{ await api({ action:"delete", id:p.id }); products.splice(i,1); store.set("products", products); renderAll(); toast("נמחק"); } catch(err){ toast(err.message); }
+/* ---- שמירה וביטול ---- */
+const SET_KEYS = ["shopName","tagline","heroTitle","heroText","aboutTitle","aboutText","fact1Title","fact1Text","fact2Title","fact2Text","fact3Title","fact3Text",
+  "step1Title","step1Text","step2Title","step2Text","step3Title","step3Text","phone","phoneShown","email","ownerName","businessId","businessType","address",
+  "shipping","deliveryDays","payment","a11yCoordinator","colorMain","colorAccent","colorGold"];
+$("ebSave").addEventListener("click", async () => {
+  const btn = $("ebSave"); btn.disabled = true; btn.textContent = "שומר…";
+  let errors = 0;
+  if(setDirty){
+    try{
+      const settings = {}; SET_KEYS.forEach(k => settings[k] = CONFIG[k] ?? "");
+      if(heroRemove) settings.removeHeroImage = true;
+      const r = await api({ action:"settings", settings, heroImage: heroNew });
+      store.set("settings", r.settings); mergeSettings(r.settings);
+      setDirty = false; heroNew = null; heroRemove = false; snapS = { ...CONFIG };
+    }catch(err){ errors++; toast(err.message); }
   }
-  if(b.dataset.act === "sdec" || b.dataset.act === "sinc"){
-    const prev = p.stock;
-    p.stock = Math.max(0, Number(p.stock) + (b.dataset.act === "sinc" ? 1 : -1));
-    renderAll();
-    try{ const r = await api({ action:"stock", id:p.id, stock:p.stock }); p.stock = r.stock; store.set("products", products); }
-    catch(err){ p.stock = prev; renderAll(); toast(err.message); }
-    return;
+  for(const [id, image] of [...pDirty]){
+    const p = products.find(x => x.id === id); if(!p){ pDirty.delete(id); continue; }
+    try{
+      const { _preview, ...product } = p;
+      const { product: saved } = await api({ action:"save", product, image });
+      products[products.indexOf(p)] = saved;
+      const si = snapP.findIndex(x => x.id === id); if(si >= 0) snapP[si] = JSON.parse(JSON.stringify(saved));
+      pDirty.delete(id);
+    }catch(err){ errors++; toast(`${p.name}: ${err.message}`); }
   }
-  if(b.dataset.act === "up" && i > 0){
-    [products[i-1], products[i]] = [products[i], products[i-1]];
-    renderAll();
-    try{ await api({ action:"reorder", ids: products.map(x => x.id) }); store.set("products", products); } catch(err){ toast(err.message); }
-  }
+  store.set("products", products);
+  applySettings(); renderAll(); refreshBar();
+  if(!errors) toast("הכל נשמר! האתר מעודכן");
 });
+function undoAll(){
+  Object.keys(CONFIG).forEach(k => delete CONFIG[k]); Object.assign(CONFIG, snapS);
+  products = JSON.parse(JSON.stringify(snapP));
+  setDirty = false; pDirty.clear(); heroNew = null; heroRemove = false;
+  applySettings(); renderAll(); refreshBar();
+}
+$("ebUndo").addEventListener("click", () => { if(confirmTwice($("ebUndo"), "לחצי שוב כדי לבטל את כל השינויים שלא נשמרו")){ undoAll(); toast("השינויים בוטלו"); } });
 
+
+if(location.hash === "#admin") startAdmin();
+addEventListener("hashchange", () => { if(location.hash === "#admin" && !editMode) startAdmin(); });
 load();
 }
 </script>
