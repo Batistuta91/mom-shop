@@ -20,6 +20,15 @@
   html.a11y-links a{text-decoration:underline!important;outline:1px dashed currentColor}
   html.a11y-font body,html.a11y-font body *{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.02em}
   html.a11y-still *,html.a11y-still *::before,html.a11y-still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  /* מצב כהה – אזור התמונות נשאר בהיר כדי שהתמונות ייראו בדיוק אותו דבר */
+  html.a11y-dark{color-scheme:dark;--bg:#141a1a!important;--ink:#e6eeec!important;--soft:#1e2726!important;--line:#3a4847!important;
+    --deep-ink:color-mix(in srgb,var(--deep) 30%,#fff)!important;--coral-ink:color-mix(in srgb,var(--coral) 45%,#fff)!important}
+  html.a11y-dark body{background:var(--bg);color:var(--ink)}
+  html.a11y-dark input,html.a11y-dark textarea,html.a11y-dark select{background:#1e2726!important;color:var(--ink)!important;border-color:var(--line)!important}
+  html.a11y-dark .card.ed .abtns button,html.a11y-dark .stk button,html.a11y-dark .pal button,html.a11y-dark .qty button{background:#26302f!important;color:var(--ink)!important}
+  html.a11y-dark :is(main,.panel) a:not(.cta):not(.wa):not(.missing){color:#8fd0ff}
+  html.a11y-dark .missing{color:#b00020!important}
+  html.a11y-dark .pic,html.a11y-dark .photo,html.a11y-dark .newcard{color-scheme:light}
   html.a11y-hc{--bg:#000!important;--ink:#fff!important;--soft:#000!important;--paper:#000!important;--deep:#000!important;--line:#fff!important;--coral:#ffe600!important;--gold:#ffe600!important}
   html.a11y-hc body,html.a11y-hc body *:not(svg):not(svg *):not(img){background-color:#000!important;color:#fff!important;border-color:#fff!important}
   html.a11y-hc a,html.a11y-hc a *{color:#ffe600!important}
@@ -30,6 +39,7 @@
 
   function apply() {
     root.classList.toggle("a11y-hc", !!s.hc);
+    root.classList.toggle("a11y-dark", !!s.dark);
     root.classList.toggle("a11y-links", !!s.links);
     root.classList.toggle("a11y-font", !!s.font);
     root.classList.toggle("a11y-still", !!s.still);
@@ -51,6 +61,7 @@
       <div class="g">
         <button type="button" data-a="bigger">הגדלת טקסט</button>
         <button type="button" data-a="smaller">הקטנת טקסט</button>
+        <button type="button" data-t="dark" aria-pressed="false">מצב כהה</button>
         <button type="button" data-t="hc" aria-pressed="false">ניגודיות גבוהה</button>
         <button type="button" data-t="links" aria-pressed="false">הדגשת קישורים</button>
         <button type="button" data-t="font" aria-pressed="false">גופן קריא</button>
