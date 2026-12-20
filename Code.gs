@@ -89,6 +89,9 @@ function sheet() {
     sh.setFrozenRows(1);
     sh.setRightToLeft(true);
   }
+  // עמודות טקסט נשמרות כטקסט (אחרת גוגל הופך "0545..." או "123" למספר)
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('FMT_V1')) { ['B:B', 'D:E', 'J:J'].forEach(a => sh.getRange(a).setNumberFormat('@')); props.setProperty('FMT_V1', '1'); }
   // גיליון ישן בלי כל העמודות – משלים כותרות
   if (sh.getLastColumn() < HEADERS.length) sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
   return sh;
@@ -112,6 +115,7 @@ function readProducts() {
     .map(r => {
       const p = {};
       HEADERS.forEach((h, i) => p[h] = r[i]);
+      ['name', 'category', 'desc', 'alt'].forEach(k => p[k] = String(p[k]));
       p.price = Number(p.price) || 0;
       p.order = Number(p.order) || 0;
       p.soldOut = p.soldOut === true || p.soldOut === 'TRUE';
@@ -187,6 +191,7 @@ function settingsSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SETTINGS_SHEET);
   if (!sh) { sh = ss.insertSheet(SETTINGS_SHEET); sh.appendRow(['key', 'value']); sh.setRightToLeft(true); }
+  sh.getRange('B:B').setNumberFormat('@');   // ערכים נשמרים כטקסט (טלפון עם 0 בהתחלה)
   return sh;
 }
 

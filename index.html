@@ -407,7 +407,17 @@ function toast(t){ const el=$("toast"); el.textContent=t; el.classList.remove("h
 
 /* ---------- הגדרות האתר ---------- */
 const BASE = { ...CONFIG };            // ברירות מחדל מ-config.js
-function mergeSettings(st){ Object.entries(st || {}).forEach(([k,v]) => { if(v !== "" && v != null) CONFIG[k] = v; else if(k in BASE) CONFIG[k] = BASE[k]; }); }
+// טקסטים ישנים של ברירת המחדל – אם נשמרו בשרת, מתעלמים מהם ומציגים את הניסוח העדכני
+const OLD_DEFAULTS = {
+  aboutText: ["אני יוצרת תכשיטים כבר שנים, בבית, ליד שולחן מלא בחרוזים. אני משלבת אבנים טבעיות, חרוזי זכוכית ופנינים, ומתאימה כל פריט לפי בקשה: אורך, צבעים, או שם חרוט על תליון.\nאפשר להזמין דגם מהקולקציה או לבקש משהו מיוחד לגמרי. כתבו לי ונחשוב על זה יחד."],
+  fact2Title: ["התאמה אישית"], fact2Text: ["אורך, צבע וחריטה לפי בקשה"]
+};
+function mergeSettings(st){ Object.entries(st || {}).forEach(([k,v]) => {
+  v = v == null ? "" : String(v);
+  if(OLD_DEFAULTS[k]?.includes(v)) v = "";
+  if(/^phone/.test(k) && /^5\d{7,8}$/.test(v.replace(/\D/g,""))) v = "0" + v;   // הגיליון מחק את ה-0
+  if(v !== "") CONFIG[k] = v; else if(k in BASE) CONFIG[k] = BASE[k];
+}); }
 mergeSettings(store.get("settings", {}));
 function applySettings(){
   applyTheme(CONFIG);
@@ -833,7 +843,7 @@ $("ebSave").addEventListener("click", async () => {
   let errors = 0;
   if(setDirty){
     try{
-      const settings = {}; SET_KEYS.forEach(k => settings[k] = CONFIG[k] ?? "");
+      const settings = {}; SET_KEYS.forEach(k => { const v = CONFIG[k] ?? ""; settings[k] = (k in BASE && String(v) === String(BASE[k])) ? "" : v; });
       if(heroRemove) settings.removeHeroImage = true;
       const r = await api({ action:"settings", settings, heroImage: heroNew });
       store.set("settings", r.settings); mergeSettings(r.settings);
