@@ -268,6 +268,19 @@ legend{font-weight:700;font-size:18px;padding:0 6px;color:var(--deep-ink)}
 
       <div id="tabS" role="tabpanel" aria-labelledby="tabBtnS" class="hide">
         <form id="setForm"></form>
+        <form id="pwForm">
+          <fieldset><legend>שינוי סיסמה</legend>
+            <label for="pwCur">סיסמה נוכחית</label>
+            <input id="pwCur" type="password" autocomplete="current-password" required>
+            <label for="pwNew">סיסמה חדשה (לפחות 8 תווים)</label>
+            <input id="pwNew" type="password" autocomplete="new-password" minlength="8" required>
+            <label for="pwNew2">הסיסמה החדשה שוב</label>
+            <input id="pwNew2" type="password" autocomplete="new-password" minlength="8" required>
+            <label class="chk"><input type="checkbox" id="pwShow"> להציג את הסיסמאות</label>
+            <p class="warn hide" id="pwMsg" role="status"></p>
+            <p><button class="btn" type="submit" id="pwBtn">שינוי סיסמה</button></p>
+          </fieldset>
+        </form>
       </div>
 
       <div id="tabP" role="tabpanel" aria-labelledby="tabBtnP">
@@ -536,6 +549,24 @@ $("setForm").addEventListener("submit", async e => {
     store.set("settings", r.settings); mergeSettings(r.settings); applySettings(); fillSettingsForm(); toast("ההגדרות נשמרו!");
   }catch(err){ toast(err.message); }
   btn.disabled = false; btn.textContent = "שמירת ההגדרות";
+});
+$("pwShow").addEventListener("change", () => ["pwCur","pwNew","pwNew2"].forEach(i => $(i).type = $("pwShow").checked ? "text" : "password"));
+$("pwForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = t => { $("pwMsg").textContent = t; $("pwMsg").classList.toggle("hide", !t); };
+  const cur = $("pwCur").value, nw = $("pwNew").value, nw2 = $("pwNew2").value;
+  if(nw.length < 8) return msg("הסיסמה החדשה צריכה להיות לפחות 8 תווים");
+  if(nw !== nw2) return msg("שתי הסיסמאות החדשות לא זהות");
+  if(nw === cur) return msg("הסיסמה החדשה זהה לנוכחית");
+  msg(""); $("pwBtn").disabled = true;
+  const keep = password; password = cur;
+  try{
+    await api({ action:"changePassword", newPassword: nw });
+    password = nw; sessionStorage.setItem("pw", nw);
+    $("pwForm").reset(); ["pwCur","pwNew","pwNew2"].forEach(i => $(i).type = "password");
+    toast("הסיסמה שונתה! מעכשיו נכנסים עם הסיסמה החדשה");
+  }catch(err){ password = keep; msg(err.message === "סיסמה שגויה" ? "הסיסמה הנוכחית לא נכונה" : err.message); }
+  $("pwBtn").disabled = false;
 });
 function showTab(t){
   $("tabBtnP").setAttribute("aria-selected", String(t==="P")); $("tabBtnS").setAttribute("aria-selected", String(t==="S"));

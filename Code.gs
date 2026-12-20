@@ -4,7 +4,7 @@
  *
  * לפני הפריסה: שנו את הסיסמה למטה לסיסמה של אורה.
  */
-const ADMIN_PASSWORD = 'שנו-אותי-1234';
+const ADMIN_PASSWORD = 'שנו-אותי-1234';   // סיסמה התחלתית. אחרי שאורה משנה סיסמה מהאתר, הסיסמה הזו כבר לא בתוקף.
 
 const SHEET_NAME = 'מוצרים';
 const HEADERS = ['id', 'name', 'price', 'category', 'desc', 'imageId', 'soldOut', 'order', 'created', 'alt', 'stock'];
@@ -19,7 +19,7 @@ function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (err) { return json({ ok: false, error: 'בקשה לא תקינה' }); }
 
-  if (req.password !== ADMIN_PASSWORD) {
+  if (!checkPassword(req.password)) {
     Utilities.sleep(1000);
     return json({ ok: false, error: 'סיסמה שגויה' });
   }
@@ -29,6 +29,7 @@ function doPost(e) {
   try {
     switch (req.action) {
       case 'login':  return json({ ok: true });
+      case 'changePassword': changePassword(req.newPassword); return json({ ok: true });
       case 'save':   return json({ ok: true, product: saveProduct(req.product || {}, req.image) });
       case 'delete': deleteProduct(req.id); return json({ ok: true });
       case 'stock':  return json({ ok: true, stock: setStock(req.id, req.stock) });
@@ -41,6 +42,37 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---------- סיסמה ----------
+function hashPw(pw, salt) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + pw, Utilities.Charset.UTF_8);
+  return Utilities.base64Encode(bytes);
+}
+
+function checkPassword(pw) {
+  if (typeof pw !== 'string' || !pw) return false;
+  const props = PropertiesService.getScriptProperties();
+  const hash = props.getProperty('PW_HASH');
+  if (!hash) return pw === ADMIN_PASSWORD;                 // עוד לא שונתה – הסיסמה ההתחלתית
+  return hashPw(pw, props.getProperty('PW_SALT')) === hash;
+}
+
+function changePassword(newPw) {
+  newPw = String(newPw || '');
+  if (newPw.length < 8) throw new Error('הסיסמה החדשה צריכה להיות לפחות 8 תווים');
+  const salt = Utilities.getUuid();
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty('PW_SALT', salt);
+  props.setProperty('PW_HASH', hashPw(newPw, salt));
+}
+
+// שכחה את הסיסמה? מריצים את הפונקציה הזו מהעורך, והסיסמה חוזרת להיות ADMIN_PASSWORD שלמעלה
+function resetPassword() {
+  const props = PropertiesService.getScriptProperties();
+  props.deleteProperty('PW_HASH');
+  props.deleteProperty('PW_SALT');
+  Logger.log('הסיסמה אופסה. הסיסמה עכשיו היא זו שכתובה ב-ADMIN_PASSWORD.');
 }
 
 // ---------- עזר ----------
