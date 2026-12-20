@@ -220,7 +220,6 @@ legend{font-weight:700;font-size:18px;padding:0 6px;color:var(--deep-ink)}
   <div class="wrap">
     <div><b style="color:var(--on-deep)" data-shop-name>היצירות של אורה</b><br><span data-k="tagline">תכשיטים בעבודת יד</span></div>
     <div>וואטסאפ: <a id="waFoot" href="#">050-555-5555</a></div>
-    <button id="adminLink" type="button">כניסת ניהול</button>
     <nav class="legal" aria-label="מידע משפטי">
       <a href="terms.html">תקנון</a>
       <a href="terms.html#cancel">ביטול עסקה</a>
@@ -456,9 +455,9 @@ addEventListener("keydown", e => {
 });
 addEventListener("keydown", e => { if(e.key==="Escape") document.querySelectorAll(".drawer.open").forEach(d => closeD(d.id)); });
 $("cartBtn").addEventListener("click", () => openD("cart"));
-$("adminLink").addEventListener("click", openAdmin);
 function openAdmin(){ openD("admin"); showAdminState(); }
 if(location.hash === "#admin") openAdmin();
+addEventListener("hashchange", () => { if(location.hash === "#admin") openAdmin(); });
 
 /* ---------- ניהול: הגדרות האתר ---------- */
 const PALETTES = [
