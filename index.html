@@ -23,25 +23,26 @@ img{max-width:100%;display:block}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
-nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);color:var(--on-deep)}
 nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px)}
-nav .logo{font-family:"Amatic SC",sans-serif;font-size:32px;font-weight:700;color:#fff;text-decoration:none;margin-inline-end:auto}
-nav a.l{color:#cfe7e3;text-decoration:none}
-#cartBtn{background:var(--gold);color:#12302e;border:0;border-radius:999px;padding:10px 18px;font-weight:700;min-height:44px}
+nav .logo{font-family:"Amatic SC",sans-serif;font-size:32px;font-weight:700;color:var(--on-deep);text-decoration:none;margin-inline-end:auto}
+nav a.l{color:var(--on-deep-soft);text-decoration:none}
+#cartBtn{background:var(--gold);color:var(--on-gold);border:0;border-radius:999px;padding:10px 18px;font-weight:700;min-height:44px}
 @media(max-width:600px){nav a.l{display:none}}
 
-#top{background:var(--deep);color:#fff}
+#top{background:var(--deep);color:var(--on-deep)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
 .hero h1{font-size:clamp(48px,7vw,84px)}
-.hero p{color:#cfe7e3;max-width:34ch;font-size:19px}
-.cta{display:inline-block;margin-top:18px;background:var(--coral);color:#fff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:999px}
+.hero p{color:var(--on-deep-soft);max-width:34ch;font-size:19px}
+.cta{display:inline-block;margin-top:18px;background:var(--coral);color:var(--on-coral);text-decoration:none;font-weight:700;padding:13px 26px;border-radius:999px}
 .hero svg{width:100%;height:auto;display:block}
+#heroImg{width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:24px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.hero svg{max-width:440px;margin-inline:auto}}
 
-section h2{font-size:clamp(40px,5vw,56px);color:var(--deep)}
+section h2{font-size:clamp(40px,5vw,56px);color:var(--deep-ink)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 24px}
 .filters button{border:2px solid var(--deep);background:transparent;color:var(--ink);border-radius:999px;padding:8px 18px;min-height:44px}
-.filters button[aria-pressed=true]{background:var(--deep);color:#fff}
+.filters button[aria-pressed=true]{background:var(--deep);color:var(--on-deep)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:22px}
 .card{background:var(--soft);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .pic{aspect-ratio:1;display:grid;place-items:center;background:var(--paper);overflow:hidden;position:relative}
@@ -53,8 +54,8 @@ section h2{font-size:clamp(40px,5vw,56px);color:var(--deep)}
 .card p{margin:0;font-size:15px;opacity:.85;flex:1}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
 .price{font-weight:700;font-size:20px}
-.add{background:var(--coral);color:#fff;border:0;border-radius:999px;padding:9px 16px;min-height:44px;font-weight:700}
-.add.done{background:var(--deep)}
+.add{background:var(--coral);color:var(--on-coral);border:0;border-radius:999px;padding:9px 16px;min-height:44px;font-weight:700}
+.add.done{background:var(--deep);color:var(--on-deep)}
 .add:disabled{background:#6b8582;cursor:default}
 .msg{padding:24px;background:var(--soft);border-radius:18px;text-align:center}
 
@@ -62,23 +63,23 @@ section h2{font-size:clamp(40px,5vw,56px);color:var(--deep)}
 .about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
 .facts{display:grid;gap:12px}
 .facts div{background:var(--bg);border-radius:14px;padding:14px 18px}
-.facts b{display:block;font-size:22px;color:var(--coral)}
+.facts b{display:block;font-size:22px;color:var(--coral-ink)}
 @media(max-width:760px){.about{grid-template-columns:1fr}}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;margin-top:20px}
 .step{border-top:4px solid var(--gold);padding-top:12px}
 .step p{margin:4px 0 0}
 
-footer{background:var(--deep);color:#cfe7e3}
+footer{background:var(--deep);color:var(--on-deep-soft);padding-bottom:84px!important}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center}
-footer a{color:#fff}
-#adminLink{color:#cfe7e3;font-size:14px;background:none;border:0;text-decoration:underline;min-height:44px}
+footer a{color:var(--on-deep)}
+#adminLink{color:var(--on-deep-soft);font-size:14px;background:none;border:0;text-decoration:underline;min-height:44px}
 
 .drawer{position:fixed;inset:0;z-index:10;display:none}
 .drawer.open{display:block}
 .shade{position:absolute;inset:0;background:#0008}
 .panel{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(440px,100%);background:var(--bg);display:flex;flex-direction:column;padding:20px;gap:10px;overflow:auto}
 .panel header{display:flex;justify-content:space-between;align-items:center}
-.panel h2{font-size:40px;color:var(--deep)}
+.panel h2{font-size:40px;color:var(--deep-ink)}
 .x{background:none;border:0;font-size:30px;color:var(--ink);min-width:44px;min-height:44px}
 label{font-size:14px;font-weight:600}
 input,select,textarea{width:100%;font:16px Assistant,sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
@@ -91,7 +92,7 @@ textarea{min-height:70px}
 #total{font-size:22px;font-weight:700}
 .wa{display:block;text-align:center;background:#25d366;color:#08311a;font-weight:700;text-decoration:none;border-radius:999px;padding:14px;margin-top:6px}
 .wa[aria-disabled=true]{opacity:.45;pointer-events:none}
-.btn{border:0;border-radius:999px;padding:12px 20px;min-height:44px;font-weight:700;background:var(--deep);color:#fff}
+.btn{border:0;border-radius:999px;padding:12px 20px;min-height:44px;font-weight:700;background:var(--deep);color:var(--on-deep)}
 .btn.alt{background:var(--soft);color:var(--ink)}
 .btn.danger{background:#fde4df;color:#a0281a}
 
@@ -99,7 +100,7 @@ textarea{min-height:70px}
 #admin .panel{width:min(640px,100%)}
 .aitem{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:center;border-bottom:1px solid var(--line);padding-block:10px}
 .aitem .abtns{grid-column:1/-1;justify-content:flex-start}
-.tag{font-size:14px;color:var(--coral);font-weight:700}
+.tag{font-size:14px;color:var(--coral-ink);font-weight:700}
 .aitem .th{width:64px;height:64px;border-radius:10px;background:var(--paper);overflow:hidden}
 .aitem .th img{width:100%;height:100%;object-fit:cover}
 .aitem small{display:block;opacity:.7}
@@ -121,6 +122,20 @@ textarea{min-height:70px}
 .agree{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:400}
 .agree input{width:22px;height:22px;flex:none;margin-top:2px}
 .small{font-size:14px;margin:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:5px;border-radius:999px;margin-bottom:12px}
+.tabs button{border:0;border-radius:999px;min-height:44px;background:transparent;color:var(--ink);font-weight:700}
+.tabs button[aria-selected=true]{background:var(--deep);color:var(--on-deep)}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:6px 14px 14px;margin:0 0 14px;display:grid;gap:6px}
+legend{font-weight:700;font-size:18px;padding:0 6px;color:var(--deep-ink)}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pal button{border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font-size:14px}
+.pal button[aria-pressed=true]{border-color:var(--ink)}
+.pal i{display:flex;gap:3px}.pal i b{width:22px;height:22px;border-radius:50%;display:block;border:1px solid #0002}
+.colors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.colors input{height:48px;padding:2px;cursor:pointer}
+.warn{color:#a0281a;font-size:14px;margin:0}
+.hint{font-size:13px;opacity:.75;margin:0}
+.savebar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#12302e;color:#fff;padding:10px 20px;border-radius:999px;z-index:20;font-weight:600}
 </style>
 </head>
@@ -141,11 +156,12 @@ textarea{min-height:70px}
 <header id="top" class="band">
   <div class="wrap hero">
     <div>
-      <h1>שרשראות ותכשיטים בעבודת יד</h1>
-      <p>כל פריט נוצר ביד, חרוז אחרי חרוז, ואין שני פריטים זהים.</p>
+      <h1 data-k="heroTitle">שרשראות ותכשיטים בעבודת יד</h1>
+      <p data-k="heroText">כל פריט נוצר ביד, חרוז אחרי חרוז, ואין שני פריטים זהים.</p>
       <a class="cta" href="#shop">לקולקציה</a>
     </div>
-    <svg viewBox="0 0 520 420" role="img" aria-label="איור של שרשרת חרוזים עם תליון">
+    <img id="heroImg" class="hide" alt="">
+    <svg id="heroArt" viewBox="0 0 520 420" role="img" aria-label="איור של שרשרת חרוזים עם תליון">
       <defs>
         <radialGradient id="g1" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe4a8"/><stop offset="1" stop-color="#c98a24"/></radialGradient>
         <radialGradient id="g2" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb3a6"/><stop offset="1" stop-color="#e2513b"/></radialGradient>
@@ -176,14 +192,14 @@ textarea{min-height:70px}
 <section id="about" class="band">
   <div class="wrap about">
     <div>
-      <h2>נעים להכיר</h2>
-      <p>אני יוצרת תכשיטים כבר שנים, בבית, ליד שולחן מלא בחרוזים. אני משלבת אבנים טבעיות, חרוזי זכוכית ופנינים, ומתאימה כל פריט לפי בקשה: אורך, צבעים, או שם חרוט על תליון.</p>
-      <p>אפשר להזמין דגם מהקולקציה או לבקש משהו מיוחד לגמרי. כתבו לי ונחשוב על זה יחד.</p>
+      <h2 data-k="aboutTitle">נעים להכיר</h2>
+      <div id="aboutText"><p>אני יוצרת תכשיטים כבר שנים, בבית, ליד שולחן מלא בחרוזים. אני משלבת אבנים טבעיות, חרוזי זכוכית ופנינים, ומתאימה כל פריט לפי בקשה: אורך, צבעים, או שם חרוט על תליון.</p>
+      <p>אפשר להזמין דגם מהקולקציה או לבקש משהו מיוחד לגמרי. כתבו לי ונחשוב על זה יחד.</p></div>
     </div>
     <div class="facts">
-      <div><b>עבודת יד</b>כל פריט יחיד מסוגו</div>
-      <div><b>התאמה אישית</b>אורך, צבע וחריטה לפי בקשה</div>
-      <div><b>הזמנה פשוטה</b>בוואטסאפ, עם מענה אישי</div>
+      <div><b data-k="fact1Title">עבודת יד</b><span data-k="fact1Text">כל פריט יחיד מסוגו</span></div>
+      <div><b data-k="fact2Title">התאמה אישית</b><span data-k="fact2Text">אורך, צבע וחריטה לפי בקשה</span></div>
+      <div><b data-k="fact3Title">הזמנה פשוטה</b><span data-k="fact3Text">בוואטסאפ, עם מענה אישי</span></div>
     </div>
   </div>
 </section>
@@ -192,9 +208,9 @@ textarea{min-height:70px}
   <div class="wrap">
     <h2>איך מזמינים</h2>
     <div class="steps">
-      <div class="step"><b>בוחרים</b><p>מוסיפים לסל את הפריטים שאהבתם.</p></div>
-      <div class="step"><b>שולחים בוואטסאפ</b><p>לוחצים "שליחת הזמנה" וההזמנה נפתחת בוואטסאפ, מוכנה לשליחה.</p></div>
-      <div class="step"><b>מתאמים</b><p>אחזור אליכם לאישור, תשלום ואיסוף או משלוח.</p></div>
+      <div class="step"><b data-k="step1Title">בוחרים</b><p data-k="step1Text">מוסיפים לסל את הפריטים שאהבתם.</p></div>
+      <div class="step"><b data-k="step2Title">שולחים בוואטסאפ</b><p data-k="step2Text">לוחצים "שליחת הזמנה" וההזמנה נפתחת בוואטסאפ, מוכנה לשליחה.</p></div>
+      <div class="step"><b data-k="step3Title">מתאמים</b><p data-k="step3Text">אחזור אליכם לאישור, תשלום ואיסוף או משלוח.</p></div>
     </div>
   </div>
 </section>
@@ -202,7 +218,7 @@ textarea{min-height:70px}
 
 <footer class="band">
   <div class="wrap">
-    <div><b style="color:#fff" data-shop-name>היצירות של אורה</b><br>תכשיטים בעבודת יד</div>
+    <div><b style="color:var(--on-deep)" data-shop-name>היצירות של אורה</b><br><span data-k="tagline">תכשיטים בעבודת יד</span></div>
     <div>וואטסאפ: <a id="waFoot" href="#">050-555-5555</a></div>
     <button id="adminLink" type="button">כניסת ניהול</button>
     <nav class="legal" aria-label="מידע משפטי">
@@ -245,6 +261,16 @@ textarea{min-height:70px}
     </form>
 
     <div id="adminBody" class="hide">
+      <div class="tabs" role="tablist" aria-label="אזורי ניהול">
+        <button type="button" role="tab" id="tabBtnP" aria-selected="true" aria-controls="tabP">התכשיטים</button>
+        <button type="button" role="tab" id="tabBtnS" aria-selected="false" aria-controls="tabS">הגדרות האתר</button>
+      </div>
+
+      <div id="tabS" role="tabpanel" aria-labelledby="tabBtnS" class="hide">
+        <form id="setForm"></form>
+      </div>
+
+      <div id="tabP" role="tabpanel" aria-labelledby="tabBtnP">
       <p><button class="btn" type="button" id="newBtn">+ תכשיט חדש</button></p>
 
       <form id="editForm" class="hide">
@@ -271,6 +297,7 @@ textarea{min-height:70px}
       </form>
 
       <div id="adminList"></div>
+      </div>
       <p><button class="btn alt" type="button" id="logoutBtn">יציאה</button></p>
     </div>
   </aside>
@@ -304,13 +331,25 @@ let editing = null, newImage = null;
 
 function toast(t){ const el=$("toast"); el.textContent=t; el.classList.remove("hide"); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.add("hide"),2500); }
 
-/* ---------- הגדרות ---------- */
-document.querySelectorAll("[data-shop-name]").forEach(e => e.textContent = CONFIG.shopName);
-document.title = CONFIG.shopName;
-$("waFoot").textContent = CONFIG.phoneShown;
-$("waFoot").href = `https://wa.me/${CONFIG.phone}`;
-$("biz").textContent = [CONFIG.ownerName, CONFIG.businessId && `${CONFIG.businessType} ${CONFIG.businessId}`, CONFIG.address, CONFIG.email].filter(Boolean).join(" · ");
-$("shipNote").textContent = `המחירים סופיים. ${CONFIG.shipping}`;
+/* ---------- הגדרות האתר ---------- */
+const BASE = { ...CONFIG };            // ברירות מחדל מ-config.js
+function mergeSettings(st){ Object.entries(st || {}).forEach(([k,v]) => { if(v !== "" && v != null) CONFIG[k] = v; else if(k in BASE) CONFIG[k] = BASE[k]; }); }
+mergeSettings(store.get("settings", {}));
+function applySettings(){
+  applyTheme(CONFIG);
+  document.querySelectorAll("[data-shop-name]").forEach(e => e.textContent = CONFIG.shopName);
+  document.querySelectorAll("[data-k]").forEach(e => e.textContent = CONFIG[e.dataset.k] || "");
+  $("aboutText").innerHTML = String(CONFIG.aboutText || "").split(/\n+/).filter(x => x.trim()).map(x => `<p>${esc(x)}</p>`).join("");
+  document.title = CONFIG.shopName;
+  $("waFoot").textContent = CONFIG.phoneShown;
+  $("waFoot").href = `https://wa.me/${CONFIG.phone}`;
+  $("biz").textContent = [CONFIG.ownerName, CONFIG.businessId && `${CONFIG.businessType} ${CONFIG.businessId}`, CONFIG.address, CONFIG.email].filter(Boolean).join(" · ");
+  $("shipNote").textContent = `המחירים סופיים. ${CONFIG.shipping}`;
+  const hasImg = !!CONFIG.heroImageId;
+  $("heroImg").classList.toggle("hide", !hasImg); $("heroArt").classList.toggle("hide", hasImg);
+  if(hasImg){ $("heroImg").src = imgUrl(CONFIG.heroImageId).replace("=w900","=w1400"); $("heroImg").alt = CONFIG.heroTitle || CONFIG.shopName; }
+}
+applySettings();
 
 /* ---------- שרשרת בכותרת ---------- */
 {
@@ -334,6 +373,7 @@ async function load(){
     const data = await res.json();
     products = data.products || [];
     store.set("products", products);
+    if(data.settings){ store.set("settings", data.settings); mergeSettings(data.settings); applySettings(); }
   }catch(e){
     if(!products.length) $("grid").innerHTML = `<div class="msg">לא הצלחנו לטעון את התכשיטים. נסו לרענן.</div>`;
   }
@@ -393,7 +433,7 @@ $("cAgree").addEventListener("change", renderCart);
 let lastFocus = null;
 const focusables = el => [...el.querySelectorAll('a[href],button:not([disabled]),input:not(.hide),select,textarea,[tabindex="0"]')].filter(x => x.offsetParent !== null && x.getAttribute("tabindex") !== "-1");
 function openD(id){ lastFocus = document.activeElement; $(id).classList.add("open"); $(id).setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; setTimeout(() => (focusables($(id))[0])?.focus(), 30); }
-function closeD(id){ $(id).classList.remove("open"); $(id).setAttribute("aria-hidden","true"); document.body.style.overflow=""; lastFocus?.focus?.(); if(id==="admin" && location.hash==="#admin") history.replaceState(null,"",location.pathname); }
+function closeD(id){ if(id==="admin" && setSnapshot && !$("tabS").classList.contains("hide")){ Object.assign(CONFIG, setSnapshot); applySettings(); } $(id).classList.remove("open"); $(id).setAttribute("aria-hidden","true"); document.body.style.overflow=""; lastFocus?.focus?.(); if(id==="admin" && location.hash==="#admin") history.replaceState(null,"",location.pathname); }
 document.querySelectorAll(".drawer").forEach(d => d.addEventListener("click", e => { if(e.target.closest("[data-close]")) closeD(d.id); }));
 addEventListener("keydown", e => {
   const d = document.querySelector(".drawer.open");
@@ -406,6 +446,104 @@ $("cartBtn").addEventListener("click", () => openD("cart"));
 $("adminLink").addEventListener("click", openAdmin);
 function openAdmin(){ openD("admin"); showAdminState(); }
 if(location.hash === "#admin") openAdmin();
+
+/* ---------- ניהול: הגדרות האתר ---------- */
+const PALETTES = [
+  ["טורקיז וזהב", "#0f4c4a", "#c8402a", "#d9a441"],
+  ["בורדו ורוד", "#6d1a36", "#b8336a", "#e8b4c0"],
+  ["כחול ים", "#123c69", "#d1495b", "#edae49"],
+  ["ירוק זית", "#3d4f2a", "#b5541c", "#e0c36a"],
+  ["שחור וזהב", "#1c1c1c", "#a8781e", "#d4af37"],
+  ["ורוד פודרה", "#f3d1d6", "#b23a5a", "#c9a227"],
+  ["סגול שזיף", "#4b2e5a", "#c0567a", "#e7c6a0"],
+  ["אפור אבן", "#4a5459", "#b5651d", "#c7b299"]
+];
+const SET_FIELDS = [
+  ["כללי", [["shopName","שם החנות"],["tagline","שורה קצרה מתחת לשם (בתחתית העמוד)"]]],
+  ["פתיחת האתר", [["heroTitle","כותרת ראשית"],["heroText","משפט פתיחה","area"],["heroImage","תמונת פתיחה (במקום האיור)","image"]]],
+  ["נעים להכיר", [["aboutTitle","כותרת"],["aboutText","הטקסט (שורה חדשה = פסקה חדשה)","area"],
+    ["fact1Title","כרטיס 1 – כותרת"],["fact1Text","כרטיס 1 – טקסט"],["fact2Title","כרטיס 2 – כותרת"],["fact2Text","כרטיס 2 – טקסט"],["fact3Title","כרטיס 3 – כותרת"],["fact3Text","כרטיס 3 – טקסט"]]],
+  ["איך מזמינים", [["step1Title","שלב 1 – כותרת"],["step1Text","שלב 1 – טקסט"],["step2Title","שלב 2 – כותרת"],["step2Text","שלב 2 – טקסט"],["step3Title","שלב 3 – כותרת"],["step3Text","שלב 3 – טקסט"]]],
+  ["יצירת קשר", [["phone","וואטסאפ להזמנות (972 ואז המספר בלי 0, למשל 972501234567)","tel"],["phoneShown","המספר כפי שיוצג באתר","tel"],["email","מייל","email"]]],
+  ["פרטי העסק (חובה לפי חוק הגנת הצרכן)", [["ownerName","שם מלא"],["businessType","סוג עוסק (עוסק פטור / עוסק מורשה)"],["businessId","מספר עוסק או ת\"ז"],["address","כתובת"],["a11yCoordinator","רכז/ת נגישות"]]],
+  ["משלוח ותשלום", [["shipping","משלוח ואיסוף","area"],["deliveryDays","זמן אספקה"],["payment","אמצעי תשלום","area"]]]
+];
+let heroNew = null, heroRemove = false, setSnapshot = null;
+
+function buildSettingsForm(){
+  const f = $("setForm");
+  const colorsBlock = `<fieldset><legend>צבעי האתר</legend>
+      <p class="hint">בחרי ערכה מוכנה או צבעים משלך. הצבעים מתעדכנים באתר מאחור כבר עכשיו, ונשמרים רק אחרי "שמירה".</p>
+      <div class="pal" id="pal">${PALETTES.map((p,i) => `<button type="button" data-pal="${i}" aria-pressed="false"><i>${p.slice(1).map(c => `<b style="background:${c}"></b>`).join("")}</i>${p[0]}</button>`).join("")}</div>
+      <div class="colors">
+        <div><label for="s_colorMain">צבע ראשי</label><input type="color" id="s_colorMain"></div>
+        <div><label for="s_colorAccent">כפתורים</label><input type="color" id="s_colorAccent"></div>
+        <div><label for="s_colorGold">עיטורים</label><input type="color" id="s_colorGold"></div>
+      </div>
+      <p class="warn hide" id="colorWarn" role="status"></p>
+    </fieldset>`;
+  f.innerHTML = colorsBlock + SET_FIELDS.map(([title, fields]) => `<fieldset><legend>${title}</legend>${fields.map(([k,label,type]) => {
+      if(type === "image") return `<label>${label}</label><div class="photo" id="heroBox" role="button" tabindex="0"></div><input id="heroInput" type="file" accept="image/*" class="hide"><button type="button" class="btn alt" id="heroRemove">להחזיר את האיור</button>`;
+      if(type === "area") return `<label for="s_${k}">${label}</label><textarea id="s_${k}"></textarea>`;
+      return `<label for="s_${k}">${label}</label><input id="s_${k}" type="${type||"text"}"${type==="tel"?' inputmode="tel" dir="ltr"':""}${type==="email"?' dir="ltr"':""}>`;
+    }).join("")}</fieldset>`).join("") +
+    `<div class="savebar"><button class="btn" type="submit" id="setSave">שמירת ההגדרות</button><button class="btn alt" type="button" id="setUndo">ביטול שינויים</button></div>`;
+}
+function fillSettingsForm(){
+  setSnapshot = { ...CONFIG }; heroNew = null; heroRemove = false;
+  SET_FIELDS.forEach(([,fields]) => fields.forEach(([k,,type]) => { if(type !== "image") $("s_"+k).value = CONFIG[k] ?? ""; }));
+  ["colorMain","colorAccent","colorGold"].forEach(k => $("s_"+k).value = CONFIG[k]);
+  markPalette(); showHero();
+}
+function showHero(){
+  const id = heroRemove ? "" : CONFIG.heroImageId;
+  $("heroBox").innerHTML = heroNew ? `<img src="data:image/jpeg;base64,${heroNew.data}" alt="">` : id ? `<img src="${imgUrl(id)}" alt="">` : "לחצי כאן להעלאת תמונה משלך";
+  $("heroRemove").classList.toggle("hide", !(heroNew || id));
+}
+function markPalette(){
+  document.querySelectorAll("#pal button").forEach(b => { const p = PALETTES[b.dataset.pal];
+    b.setAttribute("aria-pressed", String(p[1]===CONFIG.colorMain.toLowerCase() && p[2]===CONFIG.colorAccent.toLowerCase() && p[3]===CONFIG.colorGold.toLowerCase())); });
+}
+function previewColors(){
+  ["colorMain","colorAccent","colorGold"].forEach(k => CONFIG[k] = $("s_"+k).value);
+  const r = applyTheme(CONFIG); markPalette();
+  const w = $("colorWarn");
+  const msg = !r.accOk ? "הכפתורים בצבע הזה יהיו קשים לקריאה. מומלץ צבע כהה או בהיר יותר." : !r.mainOk ? "הצבע הראשי בגוון ביניים – הטקסט עליו עלול להיות פחות קריא." : "";
+  w.textContent = msg; w.classList.toggle("hide", !msg);
+}
+buildSettingsForm();
+$("setForm").addEventListener("input", e => { if(e.target.type === "color") previewColors(); });
+$("pal").addEventListener("click", e => { const b = e.target.closest("[data-pal]"); if(!b) return; const p = PALETTES[b.dataset.pal];
+  $("s_colorMain").value = p[1]; $("s_colorAccent").value = p[2]; $("s_colorGold").value = p[3]; previewColors(); });
+$("heroBox").addEventListener("click", () => $("heroInput").click());
+$("heroBox").addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("heroInput").click(); } });
+$("heroInput").addEventListener("change", async () => { const f = $("heroInput").files[0]; if(!f) return;
+  $("heroBox").textContent = "מכין את התמונה…";
+  try{ heroNew = await shrink(f, 1600); heroRemove = false; } catch(e){ toast("לא הצלחתי לקרוא את התמונה"); }
+  $("heroInput").value = ""; showHero(); });
+$("heroRemove").addEventListener("click", () => { heroNew = null; heroRemove = true; showHero(); });
+$("setUndo").addEventListener("click", () => { Object.assign(CONFIG, setSnapshot); applySettings(); fillSettingsForm(); toast("השינויים בוטלו"); });
+$("setForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const settings = {};
+  SET_FIELDS.forEach(([,fields]) => fields.forEach(([k,,type]) => { if(type !== "image") settings[k] = $("s_"+k).value.trim(); }));
+  ["colorMain","colorAccent","colorGold"].forEach(k => settings[k] = $("s_"+k).value);
+  if(settings.phone) settings.phone = settings.phone.replace(/\D/g,"").replace(/^0/,"972");
+  if(heroRemove) settings.removeHeroImage = true;
+  const btn = $("setSave"); btn.disabled = true; btn.textContent = "שומר…";
+  try{
+    const r = await api({ action:"settings", settings, heroImage: heroNew });
+    store.set("settings", r.settings); mergeSettings(r.settings); applySettings(); fillSettingsForm(); toast("ההגדרות נשמרו!");
+  }catch(err){ toast(err.message); }
+  btn.disabled = false; btn.textContent = "שמירת ההגדרות";
+});
+function showTab(t){
+  $("tabBtnP").setAttribute("aria-selected", String(t==="P")); $("tabBtnS").setAttribute("aria-selected", String(t==="S"));
+  $("tabP").classList.toggle("hide", t!=="P"); $("tabS").classList.toggle("hide", t!=="S");
+  if(t==="S") fillSettingsForm();
+}
+$("tabBtnP").addEventListener("click", () => showTab("P"));
+$("tabBtnS").addEventListener("click", () => showTab("S"));
 
 /* ---------- ניהול ---------- */
 function showAdminState(){
@@ -461,11 +599,11 @@ $("photoInput").addEventListener("change", async () => {
 });
 
 // מקטין את התמונה ל-1200 פיקסל כדי שתעלה מהר
-function shrink(file){
+function shrink(file, max = 1200){
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file), img = new Image();
     img.onload = () => {
-      const max = 1200, r = Math.min(1, max / Math.max(img.width, img.height));
+      const r = Math.min(1, max / Math.max(img.width, img.height));
       const c = document.createElement("canvas"); c.width = Math.round(img.width*r); c.height = Math.round(img.height*r);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);

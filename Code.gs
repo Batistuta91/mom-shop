@@ -11,7 +11,7 @@ const HEADERS = ['id', 'name', 'price', 'category', 'desc', 'imageId', 'soldOut'
 
 // ---------- קריאה (כל הגולשים) ----------
 function doGet(e) {
-  return json({ ok: true, products: readProducts() });
+  return json({ ok: true, products: readProducts(), settings: readSettings() });
 }
 
 // ---------- כתיבה (רק עם סיסמה) ----------
@@ -32,6 +32,7 @@ function doPost(e) {
       case 'save':   return json({ ok: true, product: saveProduct(req.product || {}, req.image) });
       case 'delete': deleteProduct(req.id); return json({ ok: true });
       case 'stock':  return json({ ok: true, stock: setStock(req.id, req.stock) });
+      case 'settings': return json({ ok: true, settings: saveSettings(req.settings || {}, req.heroImage) });
       case 'reorder': reorder(req.ids || []); return json({ ok: true });
       default:       return json({ ok: false, error: 'פעולה לא מוכרת' });
     }
@@ -141,6 +142,44 @@ function saveProduct(p, image) {
   return out;
 }
 
+// ---------- הגדרות האתר (טקסטים ופרטי עסק) ----------
+const SETTINGS_SHEET = 'הגדרות';
+const SETTING_KEYS = ['shopName','tagline','heroTitle','heroText','heroImageId','aboutTitle','aboutText',
+  'fact1Title','fact1Text','fact2Title','fact2Text','fact3Title','fact3Text',
+  'step1Title','step1Text','step2Title','step2Text','step3Title','step3Text',
+  'phone','phoneShown','email','ownerName','businessId','businessType','address',
+  'shipping','deliveryDays','payment','a11yCoordinator',
+  'colorMain','colorAccent','colorGold'];
+
+function settingsSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SETTINGS_SHEET);
+  if (!sh) { sh = ss.insertSheet(SETTINGS_SHEET); sh.appendRow(['key', 'value']); sh.setRightToLeft(true); }
+  return sh;
+}
+
+function readSettings() {
+  const vals = settingsSheet().getDataRange().getValues();
+  const out = {};
+  vals.slice(1).forEach(r => { if (SETTING_KEYS.indexOf(r[0]) >= 0) out[r[0]] = String(r[1]); });
+  return out;
+}
+
+function saveSettings(input, heroImage) {
+  const cur = readSettings();
+  SETTING_KEYS.forEach(k => { if (k in input && k !== 'heroImageId') cur[k] = String(input[k] == null ? '' : input[k]).slice(0, 3000); });
+  if (input.removeHeroImage && cur.heroImageId) { try { DriveApp.getFileById(cur.heroImageId).setTrashed(true); } catch (e) {} cur.heroImageId = ''; }
+  if (heroImage && heroImage.data) {
+    if (cur.heroImageId) { try { DriveApp.getFileById(cur.heroImageId).setTrashed(true); } catch (e) {} }
+    cur.heroImageId = saveImage(heroImage);
+  }
+  const sh = settingsSheet();
+  sh.getRange(2, 1, Math.max(1, sh.getLastRow()), 2).clearContent();
+  const rows = Object.keys(cur).map(k => [k, cur[k]]);
+  if (rows.length) sh.getRange(2, 1, rows.length, 2).setValues(rows);
+  return cur;
+}
+
 // ריק = ללא הגבלה, אחרת מספר שלם 0 ומעלה
 function cleanStock(v) {
   if (v === '' || v === null || v === undefined) return '';
@@ -177,6 +216,7 @@ function reorder(ids) {
 // הריצו פעם אחת מהעורך כדי לאשר הרשאות לגיליון ולדרייב
 function setup() {
   sheet();
+  settingsSheet();
   folder();
   Logger.log('מוכן! עכשיו: פריסה > פריסה חדשה > אפליקציית אינטרנט');
 }
