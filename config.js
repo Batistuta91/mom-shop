@@ -8,7 +8,7 @@ const CONFIG = {
   phone: "972505555555",        // וואטסאפ: 972 ואז המספר בלי ה-0
   phoneShown: "050-555-5555",   // איך המספר יוצג באתר
   email: "",                    // מייל ליצירת קשר
-  apiUrl: "",                   // כתובת ה-Web App מ-Apps Script (מסתיימת ב-/exec)
+  apiUrl: "https://script.google.com/macros/s/AKfycbzHMlAp9Es6kP04vrwAiL3AWuvUYRWiJ_p4Mq6Nwgbt9bks3UlwIqe5918RJz-E1c99/exec", // כתובת ה-Web App מ-Apps Script (מסתיימת ב-/exec)
 
   // פרטי העוסק – חובה לפי חוק הגנת הצרכן בעסקת מכר מרחוק
   ownerName: "",                // שם מלא של בעלת העסק
